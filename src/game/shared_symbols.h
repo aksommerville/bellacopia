@@ -1058,6 +1058,9 @@
 #define NS_fld_postguild_hospital 310
 #define NS_fld_postguild_casino 311
 #define NS_fld_postguild_labor 312
+#define NS_fld_princess_battle1 313
+#define NS_fld_princess_battle2 314
+#define NS_fld_princess_battle3 315
 
 /* "fld16" are 16 unsigned bits each.
  */

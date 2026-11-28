@@ -29,6 +29,7 @@ int battle_usage_by_id(int battleid,int playerc) {
       return BATTLE_USAGE_NOT_BATTLE;
       
     case NS_battle_strangling: // Could call it standard, but this one is very special.
+    case NS_battle_armwrestling: // Nonstandard because the right player can only be the Minotaur. (if the Princess chooses it, it's weird).
     case NS_battle_election:
     case NS_battle_greenfish:
     case NS_battle_bluefish:
@@ -36,7 +37,7 @@ int battle_usage_by_id(int battleid,int playerc) {
     case NS_battle_medomat:
     case NS_battle_shovelthrowing:
       return BATTLE_USAGE_NONSTANDARD;
-      
+    
     case NS_battle_chess:
       if (playerc==2) return BATTLE_USAGE_NONSTANDARD;
       return BATTLE_USAGE_STANDARD;

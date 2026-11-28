@@ -206,10 +206,14 @@ void begin_linguist(struct sprite *sprite) {
  */
  
 static int get_princess_battle() {
-  /* We could check flags and restrict the set based on that.
-   * Or run a fixed set by some other logic?
-   * Lots of possibilities.
-   * But for now, it's just random.
+
+  /* The first three are mandatory.
+   */
+  if (!store_get_fld(NS_fld_princess_battle1)) return NS_battle_jumprope;
+  if (!store_get_fld(NS_fld_princess_battle2)) return NS_battle_hopscotch;
+  if (!store_get_fld(NS_fld_princess_battle3)) return NS_battle_rollerskates;
+
+  /* Random selection from among those with STANDARD usage.
    */
   #define CANDIDATE_LIMIT 256
   const struct battle_type *candidatev[CANDIDATE_LIMIT];
@@ -221,6 +225,7 @@ static int get_princess_battle() {
     int usage=battle_usage_by_id(id,1);
     if (usage!=BATTLE_USAGE_STANDARD) continue;
     candidatev[candidatec++]=type;
+    if (id==NS_battle_armwrestling) fprintf(stderr,"!!! Princess might want to arm wrestle !!!\n");//XXX
     if (candidatec>=CANDIDATE_LIMIT) break;
   }
   #undef CANDIDATE_LIMIT
@@ -234,12 +239,22 @@ static uint8_t get_princess_bias() {
 }
  
 static void cb_princess_battle(struct modal *modal,int outcome,void *userdata) {
-  // Ready to go if we ever want consequences. I'm thinking there should be none, these are just for practice.
-  //fprintf(stderr,"%s(%p,%d,%p)\n",__func__,modal,outcome,userdata);
+  /* The only consequence is if the 3 required battles aren't won yet, mark one off.
+   * We're free to give prizes and penalties too, if we ever feel like it.
+   */
+  if (outcome>0) {
+    int fldid=NS_fld_princess_battle1;
+    for (;fldid<=NS_fld_princess_battle3;fldid++) {
+      if (!store_get_fld(fldid)) {
+        store_set_fld(fldid,1);
+        g.camera.mapsdirty=1;
+        break;
+      }
+    }
+  }
 }
  
 static void cb_princess_battle_final(struct modal *modal,int outcome,void *userdata) {
-  //fprintf(stderr,"%s(%p,%d,%p)\n",__func__,modal,outcome,userdata);
 }
 
 static int cb_princess_choose_walk(int optionid,void *userdata) {

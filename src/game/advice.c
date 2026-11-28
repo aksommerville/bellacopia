@@ -186,8 +186,10 @@ static int game_get_advice_strix() {
   
   /* Taking the Princess for a walk is kind of a thankless chore.
    * Save it for late in the game.
+   * There are 5 enumerated walks but only the first two count toward completion. No sense recommending the others (I might remove them).
    */
-  if (any_fld_unset(NS_fld_walk1,NS_fld_walk5)) return 75;
+  if (any_fld_unset(NS_fld_walk1,NS_fld_walk2)) return 75;
+  if (any_fld_unset(NS_fld_princess_battle1,NS_fld_princess_battle3)) return 78;
   
   /* If the cartographer has further advice to give, recommend asking him.
    */

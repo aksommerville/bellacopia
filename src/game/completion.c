@@ -18,7 +18,8 @@ static const int fldv_side_quest[]={
 };
 static const int bucketfldv_side_quest[]={
   NS_fld_barrelhat1,NS_fld_barrelhat2,NS_fld_barrelhat3,NS_fld_barrelhat4,NS_fld_barrelhat5,NS_fld_barrelhat6,NS_fld_barrelhat7,NS_fld_barrelhat8,NS_fld_barrelhat9,0,
-  NS_fld_walk1,NS_fld_walk2,NS_fld_walk3,NS_fld_walk4,NS_fld_walk5,0,
+  NS_fld_walk1,NS_fld_walk2,/*NS_fld_walk3,NS_fld_walk4,NS_fld_walk5,*/0,
+  NS_fld_princess_battle1,NS_fld_princess_battle2,NS_fld_princess_battle3,0,
   NS_fld_postguild_hospital,NS_fld_postguild_labor,NS_fld_postguild_athlete,NS_fld_postguild_casino,NS_fld_postguild_public,NS_fld_postguild_food,0,
 };
 static const int fldv_heart_container[]={

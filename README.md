@@ -56,7 +56,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] `sprite:nurse` and `activity:bloodbank` have been removed. We can delete the sprite and activity if that's final.
 - [ ] Earn the labyrinth story travelling either direction. If you skip the escalator -- can do without cheating -- you get the story.
 - [ ] Fairy Gobmother, in one of the new goblin-cave rooms. General advice.
-- [ ] Walking the Princess feels excessive. Reduce the mandatory walks to 2 or 3. Maybe also make a few battles mandatory?
+- [x] Walking the Princess feels excessive. Reduce the mandatory walks to 2 or 3. Maybe also make a few battles mandatory?
 - [ ] Add a fortune teller at Goody's house, sells readings from a Crystal Ball for two bucks or so.
 - - [ ] But if you have a Crystal Ball too, she challenges you to a Crystal Bowling contest.
 - [ ] Do a brief cutscene after each Root Devil that shows your house, and the flower popping into bloom.
@@ -99,6 +99,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Ice Palace: Puzzles and monsters.
 - [ ] Mountains
 - [ ] Goblins' Cave
+- - [ ] Kitchen with a pair of goblins arguing over Witch Soup vs Fried Princess.
 - [ ] Botire
 - - [ ] Exterior. Make houses slightly less ugly.
 - - [ ] Inventory Critic
