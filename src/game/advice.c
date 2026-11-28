@@ -145,6 +145,17 @@ static int game_get_advice_strix() {
   }
   if (!store_get_fld(NS_fld_hc3)) return 59; // Inventory critic.
   
+  /* Any post-guild challenge in Fractia incomplete, send them that way.
+   */
+  if (
+    !store_get_fld(NS_fld_postguild_hospital)||
+    !store_get_fld(NS_fld_postguild_labor)||
+    !store_get_fld(NS_fld_postguild_athlete)||
+    !store_get_fld(NS_fld_postguild_casino)||
+    !store_get_fld(NS_fld_postguild_public)||
+    !store_get_fld(NS_fld_postguild_food)
+  ) return 77;
+  
   /* If any story is got but untold, hint at one of the unsatisfied trees.
    */
   {
@@ -255,6 +266,17 @@ static int game_get_gossip_strix() {
     }
     if (have_story) return 125; // You should tell a story to a tree.
   }
+  
+  /* Fractia guilds, second pass.
+   */
+  if (
+    !store_get_fld(NS_fld_postguild_hospital)||
+    !store_get_fld(NS_fld_postguild_labor)||
+    !store_get_fld(NS_fld_postguild_athlete)||
+    !store_get_fld(NS_fld_postguild_casino)||
+    !store_get_fld(NS_fld_postguild_public)||
+    !store_get_fld(NS_fld_postguild_food)
+  ) return 77;
   
   /* She won't tell you where to look for buried treasure, but she will tell you who to ask.
    * These are very optional. So exhaust all other advice first.

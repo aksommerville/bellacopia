@@ -1,6 +1,6 @@
 a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1
 a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1
-a1a193b1b1b1b1b1b170b1b19b9c9db1b194a1a1
+a1a193b1b1b6b1b1b170b1b19b9c9db1b194a1a1
 a1a1a20d0e0e0e0e0e800da5abacada50ea0a1a1
 a1a1a20d0e0e0e0e0e80c0c1c2c3c4c5c6a0a1a1
 a1a1a20d0e0e0e0e0e800db50e0e0eb50ea0a1a1
@@ -22,7 +22,6 @@ sprite @4,8 sprite:hustler (u32)0
 sprite @16,2 sprite:casneon (u32)0
 sprite @3,2 sprite:casneon (u32)0
 sprite @4,2 sprite:casneon (u32)0
-sprite @5,2 sprite:casneon (u32)0
 sprite @6,2 sprite:casneon (u32)0
 sprite @7,2 sprite:casneon (u32)0
 sprite @8,2 sprite:casneon (u32)0
@@ -38,3 +37,4 @@ switchable @13,7 (u16:fld)mayor
 bump @15,4 (u16:activity)blackjack (u32)0
 bump @11,4 (u16:activity)poker (u32)0
 bump @13,4 (u16:activity)battle_bet (u32)0
+switchable @5,2 (u16:fld)postguild_casino

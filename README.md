@@ -42,7 +42,8 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [x] If you re-touch a guild member already won, they should ask first, "want to play again?"
 - [ ] Don't require alignment for bump triggers; they should trigger instantly.
 - [ ] Lengthen `break_soil`. It's going to be playing over and over on the cab at GDEX, we're going to get very sick of it.
-- [ ] Make something happen if you beat a guild outside the election.
+- [x] Make something happen if you beat a guild outside the election.
+- - Maybe, you play every guild member with increasing difficulty. If you beat them all, say, a cash prize? Nothing extravagant, but maybe 10 or 20 gold.
 - [ ] More spells. Not sure what...
 - - [ ] Spell of Bridging: Generate a temporary walkable spot, over adjacent water cells. Lasts long enough that you can step there and re-cast the spell.
 - - - ...maybe not. I was thinking of this as a solution to Grandpa's puzzle, but fishing works better.

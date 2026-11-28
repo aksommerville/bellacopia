@@ -62,11 +62,14 @@ void map_freshen_tiles(struct map *map,struct map_extras *extras) {
         } break;
       case CMD_map_endorsement: {
           // Basically the same as `switchable` but there's a third noop state.
+          // Also a fourth hard-coded "extra victory" state, shoe-horned in later.
           int x=cmd.arg[0],y=cmd.arg[1];
           if ((x<NS_sys_mapw)&&(y<NS_sys_maph)) {
             int p=y*NS_sys_mapw+x;
             int fldid=(cmd.arg[2]<<8)|cmd.arg[3];
-            if (!store_get_fld(NS_fld_election_start)||store_get_fld(NS_fld_mayor)) { // Not started or won: Neutral.
+            if (have_progressive_endorsement(fldid)) { // After the election, if you've beaten the guild again.
+              map->v[p]=map->rov[p]-0x1f;
+            } else if (!store_get_fld(NS_fld_election_start)||store_get_fld(NS_fld_mayor)) { // Not started or won: Neutral.
               map->v[p]=map->rov[p]-0x0f;
             } else if (store_get_fld(fldid)) { // Have endorsement.
               map->v[p]=map->rov[p]+1;

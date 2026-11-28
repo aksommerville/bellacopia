@@ -253,6 +253,8 @@ int last_gold_upgrade_was_collected();
 void cartographer_reset(); // cartographer.c
 void bm_poll_completion(); // game.c
 
+int have_progressive_endorsement(int fldid); // eg NS_fld_postguild_hospital for NS_fld_endorse_hospital
+
 /* Encryption puzzle: cryptmsg.c
  *******************************************************************************/
 

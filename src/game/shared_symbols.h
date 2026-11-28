@@ -79,7 +79,7 @@
 #define CMD_sprite_hitbox        0x41 /* s8:l s8:r s8:t s8:b ; pixels, default (-8,8,-8,8) */
 #define CMD_sprite_groups        0x42 /* b32:sprgrp */
 #define CMD_sprite_monster       0x60 /* u16:battle u4.4:radius u4.4:speed u16:name(RID_strings_battle) u16:reserved ; NS_sprtype_monster and NS_sprtype_npc */
-#define CMD_sprite_guild         0x61 /* u16:battle u16:name(RID_strings_battle) u16:fld u16:reserved ; NS_sprtype_guild */
+#define CMD_sprite_guild         0x61 /* u16:battle u16:name(RID_strings_battle) u16:fld u16:fld_progressive ; NS_sprtype_guild */
 
 #define CMD_race_plane     0x20 /* u16:plane */
 #define CMD_race_laps      0x21 /* u16:c */
@@ -1052,6 +1052,12 @@
 #define NS_fld_semotionsensor 304
 #define NS_fld_secrets_book 305
 #define NS_fld_temple_worthy 306
+#define NS_fld_postguild_food 307
+#define NS_fld_postguild_public 308
+#define NS_fld_postguild_athlete 309
+#define NS_fld_postguild_hospital 310
+#define NS_fld_postguild_casino 311
+#define NS_fld_postguild_labor 312
 
 /* "fld16" are 16 unsigned bits each.
  */

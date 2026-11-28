@@ -19,6 +19,7 @@ static const int fldv_side_quest[]={
 static const int bucketfldv_side_quest[]={
   NS_fld_barrelhat1,NS_fld_barrelhat2,NS_fld_barrelhat3,NS_fld_barrelhat4,NS_fld_barrelhat5,NS_fld_barrelhat6,NS_fld_barrelhat7,NS_fld_barrelhat8,NS_fld_barrelhat9,0,
   NS_fld_walk1,NS_fld_walk2,NS_fld_walk3,NS_fld_walk4,NS_fld_walk5,0,
+  NS_fld_postguild_hospital,NS_fld_postguild_labor,NS_fld_postguild_athlete,NS_fld_postguild_casino,NS_fld_postguild_public,NS_fld_postguild_food,0,
 };
 static const int fldv_heart_container[]={
   NS_fld_hc1,NS_fld_hc2,NS_fld_hc3,NS_fld_hc4,
@@ -412,5 +413,22 @@ int last_gold_upgrade_was_collected() {
   // But it would also be sensible to check NS_fld_princess,purse1,purse2,etc if we want to.
   int goldmax=store_get_fld16(NS_fld16_goldmax);
   if (goldmax>=399) return 1; // Got all the purse upgrades. Keep this up to date.
+  return 0;
+}
+
+/* Progressive endorsements: Bonus second pass thru the Fractia guilds.
+ */
+
+int have_progressive_endorsement(int fldid) {
+  switch (fldid) {
+    #define _(tag) case NS_fld_endorse_##tag: return store_get_fld(NS_fld_postguild_##tag);
+    _(hospital)
+    _(labor)
+    _(athlete)
+    _(casino)
+    _(public)
+    _(food)
+    #undef _
+  }
   return 0;
 }
