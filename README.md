@@ -43,6 +43,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] More spells. Not sure what...
 - - [ ] Spell of Bridging: Generate a temporary walkable spot, over adjacent water cells. Lasts long enough that you can step there and re-cast the spell.
 - - - ...maybe not. I was thinking of this as a solution to Grandpa's puzzle, but fishing works better.
+- - [ ] UUDDLRLR should do something, just an Easter Egg.
 - [ ] Some little fanfare on reaching 100%.
 - [ ] `sprite:130-buck` is available for reuse; orphaned because i didn't know what "steer" means, oops.
 - [ ] Things, hearts, and purse stories: Maybe not necessary to run it the first time. It's a source of conflict, maybe we just drop the trigger.
@@ -65,6 +66,9 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [x] Gate the last heart container with an immobile invincibull. You have to buy goodluck to get past him.
 - [ ] Consider a replacement story if you skip the kidnap bit by entering goblins' cave via the back door. "Once upon a time there was a programmer who made a clever puzzle, but the player outsmarted him..."
 - [ ] Heart container, purse upgrade, and election stories, what would it take to show the events in the order they actually happened?
+- [ ] Check all the guild battles at the maximum progressive difficulty. I know at least Fencing is too hard.
+- - Rule of thumb: Since I'm very familiar with all of them already, I should be able to win at the maximum progressive difficulty without too much trouble.
+- [ ] Have the cartographer indicate incomplete zoos.
 
 - Challenges for Ice Palace and other bonus zones. Underworld. Back of the temple? Goblins' cave?
 - - We can really cut loose with these and make them ridiculously hard, since they'll never be mandatory.

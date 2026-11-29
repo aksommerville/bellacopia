@@ -253,7 +253,21 @@ We got 19 work days and 11 off days this month. If I really nail it and do 3 eve
 But also the Ocarina of Time remake just came out, so yknow...
 
 Goals:
-- [ ] 30 battles
+- [x] 30 battles ...32
+
+I didn't make a battle every day, but doubled up enough to still meet the target.
+And pretty burned-out on those now. There's 23 remaining, and I expect to leave a bunch of those unmade.
+Added hc5, so now purse3 is the last important thing missing.
+
+Minimalist: Arrange to get killed by the rhinoceros, after completing all the western tasks; it saves some time.
+
+Stats as of 85e4bca8c066dd1924a8dce76b12e0c88d5c6dd1, 2026-11-29:
+ - Code: 116248
+ - `rom=2317849 code=1335449 image=5926764px*96 song=13:02.585*23 sound=0:30.936*94 map=85440m*356`
+ - Battles: 141
+ - 100%: 2:02:43
+ - Minm:   24:02
+ - Any%:   14:31
 
 ## December 2026
 
