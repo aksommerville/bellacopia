@@ -23,8 +23,7 @@ static const int bucketfldv_side_quest[]={
   NS_fld_postguild_hospital,NS_fld_postguild_labor,NS_fld_postguild_athlete,NS_fld_postguild_casino,NS_fld_postguild_public,NS_fld_postguild_food,0,
 };
 static const int fldv_heart_container[]={
-  NS_fld_hc1,NS_fld_hc2,NS_fld_hc3,NS_fld_hc4,
-  //NS_fld_hc5,//TODO not placed yet
+  NS_fld_hc1,NS_fld_hc2,NS_fld_hc3,NS_fld_hc4,NS_fld_hc5,
 };
 static const int fldv_buried_treasure[]={
   NS_fld_bt1,NS_fld_bt2,NS_fld_bt3,NS_fld_bt4,

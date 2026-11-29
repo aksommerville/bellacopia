@@ -1,7 +1,7 @@
 image image:meadow_sprites
 tile 0xd0 0
-type (u16:sprtype)monster
+type (u16:sprtype)battlepass
 groups (b32:sprgrp)visible,update,solid,grabbable,moveable
 physics (b32:physics)solid,water,hole,grabbable,safe,vanishable
 monster (u16:battle)factoring (u8:radius)0x30 (u8:speed)0x40 (u16)436 (u16)0
-hitbox -7 7 -7 7
+battlepass (u16:fld)invincibull (u16)208 (u16)208 (u16)0 (u16)0 -2 0

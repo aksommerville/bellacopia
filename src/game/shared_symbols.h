@@ -838,7 +838,7 @@
 #define NS_fld_hc2 87 /* Heart container in temple pool. */
 #define NS_fld_hc3 88 /* Inventory critic. */
 #define NS_fld_hc4 89 /* Buried in south jungle. */
-#define NS_fld_hc5 90 /* TODO */
+#define NS_fld_hc5 90 /* Temple, behind Invincibull. */
 #define NS_fld_jig_desert_fish 91 /* One jigpiece in the desert pond where you have to fish for it. */
 #define NS_fld_jigpiece_eyeball_lake 92
 #define NS_fld_caught_seamonster 93
@@ -1063,6 +1063,7 @@
 #define NS_fld_princess_battle1 313
 #define NS_fld_princess_battle2 314
 #define NS_fld_princess_battle3 315
+#define NS_fld_invincibull 316
 
 /* "fld16" are 16 unsigned bits each.
  */

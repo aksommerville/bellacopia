@@ -62,7 +62,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] Gate lots of regions with an NPC that you have to defeat in battle, like we did at the Temple. Maybe a policy that human monsters can't be rsprite, but can do this?
 - [ ] Gladiator Challenge. Use the ladder house in Botire. Get locked in a cage and you have win like 30 battles in a row.
 - [ ] `song:shifting_sand` should be in the main line. Pick one of the existing main line songs to use for Arcade mode.
-- [ ] Gate the last heart container with an immobile invincibull. You have to buy goodluck to get past him.
+- [x] Gate the last heart container with an immobile invincibull. You have to buy goodluck to get past him.
 - [ ] Consider a replacement story if you skip the kidnap bit by entering goblins' cave via the back door. "Once upon a time there was a programmer who made a clever puzzle, but the player outsmarted him..."
 - [ ] Heart container, purse upgrade, and election stories, what would it take to show the events in the order they actually happened?
 
@@ -247,7 +247,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - This set of quests doesn't feel adequate. Need like a dozen more.
 
 - Prizes unassigned.
-- [ ] hc5
+- [x] hc5 -- invincibull
 - [ ] purse3 (the king's purse upgrade doesn't have a "purse" name, purse3 is the fourth and last)
 
 ## Battles That Aren't Real Battles

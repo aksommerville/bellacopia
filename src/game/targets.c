@@ -187,8 +187,8 @@ static int targetcmp(const void *A,const void *B) {
           NS_fld_hc1, // castle shop
           NS_fld_hc2, // temple pool
           NS_fld_hc4, // south jungle
+          NS_fld_hc5, // temple invincibull
           NS_fld_hc3, // inventory critic -- should be last, very hard to qualify
-          //NS_fld_hc5,
         };
         return ordercmp(a->fld,b->fld,order,sizeof(order)/sizeof(int));
       }

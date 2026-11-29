@@ -118,6 +118,7 @@ static uint32_t factoring_choose_prime() {
    * A few trial runs, this finished in 29260..419003 divisions. Seems a lot, but then it only has to happen once per battle.
    */
   uint32_t q=rand()&0x7fffffff;
+  q|=0x40000000;
   q-=q%6;
   for (;;q+=6) {
     if (q&0x80000000) { // oops wrapped around

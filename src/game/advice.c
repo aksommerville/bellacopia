@@ -74,6 +74,7 @@ static int game_get_advice_strix() {
   if (!store_get_fld(NS_fld_barrelhat6)||!store_get_fld(NS_fld_barrelhat8)) return 26; // Fractia barrels.
   if (!store_get_fld(NS_fld_bridge5done)) return 27; // Gold bridge.
   if (!store_get_fld(NS_fld_barrelhat9)) return 28; // Castle barrel.
+  if (!store_get_fld(NS_fld_hc5)) return 79; // Invincibull, hc5.
   if (!store_get_fld(NS_fld_bridge2done)) return 29; // Match bridge.
   if (!store_get_fld(NS_fld_secrets_book)) return 76; // Secrets book.
 
@@ -247,6 +248,7 @@ static int game_get_gossip_strix() {
     return 122; // Reunite the rabbits.
   }
   if (!store_get_fld(NS_fld_purse1)) return 123; // There's more stuff in the temple. (implicitly covers seamonster, powerglove, seasonblocks, sphinx)
+  if (!store_get_fld(NS_fld_hc5)) return 129; // Ask the Gods for help with factoring large integers.
   
   /* Tell us about the jigpiece you have to win from a goat.
    */
