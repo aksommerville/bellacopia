@@ -1,5 +1,6 @@
 image image:temple_sprites
 tile 21 0
-type (u16:sprtype)npc
+type (u16:sprtype)battlepass
 groups (b32:sprgrp)visible,update,solid,grabbable,moveable
 monster (u16:battle)chanting (u8:radius)0 (u8:speed)0 (u16:name)339 (u16)0
+battlepass (u16:fld)temple_worthy (u16)205 (u16)206 (u16)207 (u16)5 0 -3

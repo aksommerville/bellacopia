@@ -38,12 +38,8 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 
 - [ ] Consider options for making battles more progressive. Increasing difficulty, increasing payouts...
 - [ ] Definitely need better guidance at the very start. Make sure they understand root devils are the goal. And push the Divining Rod somehow.
-- [x] Lock guilds before the election starts. And have the registrar lead you with some dialogue "Go rustle up your supporters now", something like that.
-- [x] If you re-touch a guild member already won, they should ask first, "want to play again?"
 - [ ] Don't require alignment for bump triggers; they should trigger instantly.
 - [ ] Lengthen `break_soil`. It's going to be playing over and over on the cab at GDEX, we're going to get very sick of it.
-- [x] Make something happen if you beat a guild outside the election.
-- - Maybe, you play every guild member with increasing difficulty. If you beat them all, say, a cash prize? Nothing extravagant, but maybe 10 or 20 gold.
 - [ ] More spells. Not sure what...
 - - [ ] Spell of Bridging: Generate a temporary walkable spot, over adjacent water cells. Lasts long enough that you can step there and re-cast the spell.
 - - - ...maybe not. I was thinking of this as a solution to Grandpa's puzzle, but fishing works better.
@@ -56,7 +52,6 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] `sprite:nurse` and `activity:bloodbank` have been removed. We can delete the sprite and activity if that's final.
 - [ ] Earn the labyrinth story travelling either direction. If you skip the escalator -- can do without cheating -- you get the story.
 - [ ] Fairy Gobmother, in one of the new goblin-cave rooms. General advice.
-- [x] Walking the Princess feels excessive. Reduce the mandatory walks to 2 or 3. Maybe also make a few battles mandatory?
 - [ ] Add a fortune teller at Goody's house, sells readings from a Crystal Ball for two bucks or so.
 - - [ ] But if you have a Crystal Ball too, she challenges you to a Crystal Bowling contest.
 - [ ] Do a brief cutscene after each Root Devil that shows your house, and the flower popping into bloom.
@@ -77,7 +72,6 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Timed flamethrowers and projectiles. Can do really fast ones to require a Stopwatch.
 - - [ ] Conveyor belts.
 - - [ ] Somewhere a Spell Bee style side quest where you complete a dungeon, then have to go back in and clean up after yourself.
-- - [x] An aggressive monster that wins every time so you have to use Bug Spray or Vanishing Cream. "Invincibull". Factoring contest! "Factor this 64-bit integer"
 
 - Fill out maps.
 - [ ] Fractia
@@ -134,7 +128,6 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] fire: Sound effects.
 - [ ] flapjack: Color the score counters like their flapjack.
 - [ ] mixing: CPU guesses way off, it's ridiculous. And can we add a "drain" button, to make darker?
-- [x] parachute: I think I forgot to render the hats. And after adding drawing contest, an errant sprite appears at the end. huh?
 - [ ] racketeering: Try an option for red-and-blue 3d glasses. Maybe AUX2 to toggle? That's how Rad Racer did it.
 - [ ] seamonster: Butt ugly, and not in a good way.
 - [ ] snowboard: Scrape sound and flying snowflakes when you turn.

@@ -78,8 +78,9 @@
 #define CMD_sprite_physics       0x40 /* b32:physics ; which are impassable */
 #define CMD_sprite_hitbox        0x41 /* s8:l s8:r s8:t s8:b ; pixels, default (-8,8,-8,8) */
 #define CMD_sprite_groups        0x42 /* b32:sprgrp */
-#define CMD_sprite_monster       0x60 /* u16:battle u4.4:radius u4.4:speed u16:name(RID_strings_battle) u16:reserved ; NS_sprtype_monster and NS_sprtype_npc */
+#define CMD_sprite_monster       0x60 /* u16:battle u4.4:radius u4.4:speed u16:name(RID_strings_battle) u16:reserved ; NS_sprtype_monster,npc,battlepass */
 #define CMD_sprite_guild         0x61 /* u16:battle u16:name(RID_strings_battle) u16:fld u16:fld_progressive ; NS_sprtype_guild */
+#define CMD_sprite_battlepass    0x80 /* u16:fld u16:strix_prompt u16:strix_after u16:strix_fight u16:strix_cancel s8:dx s8:dy */
 
 #define CMD_race_plane     0x20 /* u16:plane */
 #define CMD_race_laps      0x21 /* u16:c */
@@ -348,7 +349,6 @@
 #define NS_activity_ignis 75
 #define NS_activity_walk 76 /* (u16:fldid)required */
 #define NS_activity_goody 77
-#define NS_activity_guardmonk 78
 
 #define NS_sprtype_dummy             0 /* (u32)0 */
 #define NS_sprtype_hero              1 /* (u32)0 */
@@ -404,6 +404,7 @@
 #define NS_sprtype_letfloor         62 /* (u32)0 */
 #define NS_sprtype_letfloor_ref     63 /* (u16)strix (u16:fld)fldid ; strings:item */
 #define NS_sprtype_motionsensor     64 /* (u16:fld)0 (u16)0 ; fld goes on when tripped */
+#define NS_sprtype_battlepass       65 /* (u32)0 ; Configured in the sprite resource; expected to be just one instance per resource. */
 #define FOR_EACH_sprtype \
   _(dummy) \
   _(hero) \
@@ -458,7 +459,8 @@
   _(landmine) \
   _(letfloor) \
   _(letfloor_ref) \
-  _(motionsensor)
+  _(motionsensor) \
+  _(battlepass)
   
 #define NS_battle_fishing 1
 #define NS_battle_chopping 2

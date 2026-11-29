@@ -15,4 +15,4 @@ image image:temple_int
 door @10,10 map:43 @1,9 (u16:activity)unoverride_outerworld_song
 position 2 3 5 0
 song song:minotaur
-sprite @10,5 sprite:guardmonk (u16:activity)guardmonk (u16:activity_arg)0
+sprite @10,5 sprite:guardmonk (u32)0
