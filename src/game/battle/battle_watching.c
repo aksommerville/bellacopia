@@ -8,14 +8,14 @@
 #define START_HEAT_RANGE 0.250 /* They start randomly from zero to this. */
 #define COLD_HEAT 0.500 /* Below this, no animation. */
 #define HOT_HEAT  0.750 /* Above this, take damage. */
-#define COOLRATE_WORST 1.500
-#define COOLRATE_BEST  1.800
-#define HEATRATE_WORST 0.200
-#define HEATRATE_BEST  0.150
-#define HEATRATE_FUZZ  1.500 /* >1 */
+#define COOLRATE_WORST 1.600
+#define COOLRATE_BEST  1.700
+#define HEATRATE_WORST 0.190
+#define HEATRATE_BEST  0.160
+#define HEATRATE_FUZZ  1.200 /* >1 */
 #define DAMAGE_RATE 0.100 /* damage/second if a pot is at maximum heat */
 #define FINGERTIME_WORST 0.500
-#define FINGERTIME_BEST  0.125
+#define FINGERTIME_BEST  0.200
 #define HEATRATE_MAX   0.500
 #define HEATRATE_ACCEL 0.010
 
@@ -33,7 +33,7 @@ struct battle_watching {
     double coolrate;
     double heatratelo,heatratehi; // Pots select randomly in this range, repeatedly.
     double damage; // 0..1, lose at 1
-    double fingertime;
+    double fingertime; // For CPU
     double fingerclock;
     struct pot {
       double heatrate;

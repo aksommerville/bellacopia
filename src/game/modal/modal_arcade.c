@@ -8,7 +8,12 @@
 
 #include "game/bellacopia.h"
 
-#define PRESELECT_BATTLE NS_battle_cannonball
+#define PRESELECT_BATTLE NS_battle_election
+
+/* If nonzero, there are six discrete biases to choose from.
+ * Zero for the more obvious continuous selection.
+ */
+#define QUANTIZE_BIAS_SELECTION 1
 
 #define ROWC 20 /* FBH / font height */
 #define KEY_REPEAT_INITIAL 0.250
@@ -298,11 +303,24 @@ static void arcade_adjust_difficulty(struct modal *modal,int d) {
  
 static void arcade_adjust_bias(struct modal *modal,int d) {
   if (!d) return;
-  int nv=MODAL->bias+d;
-  if (nv<0) nv=0;
-  else if (nv>0xff) nv=0xff;
-  if (nv==MODAL->bias) return;
-  MODAL->bias=nv;
+  if (QUANTIZE_BIAS_SELECTION) { // Only the common values.
+    const uint8_t snap[]={0x00,0x10,0x40,0x80,0xa0,0xc0,0xff};
+    if (d<0) {
+      int p=sizeof(snap)-1;
+      while ((p>0)&&(MODAL->bias<=snap[p])) p--;
+      MODAL->bias=snap[p];
+    } else {
+      int p=0,c=sizeof(snap);
+      while ((p<c-1)&&(MODAL->bias>=snap[p])) p++;
+      MODAL->bias=snap[p];
+    }
+  } else { // All values available.
+    int nv=MODAL->bias+d;
+    if (nv<0) nv=0;
+    else if (nv>0xff) nv=0xff;
+    if (nv==MODAL->bias) return;
+    MODAL->bias=nv;
+  }
   bm_sound(RID_sound_uimotion);
   struct label *label=arcade_label_by_id(modal,LABELID_BIAS);
   if (label) arcade_rewrite_label_bias(modal,label);

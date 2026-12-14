@@ -1,0 +1,173 @@
+2026-12-11
+There's 23 battles still on the list, but I think we're calling it done here.
+
+Review all 141 battles at the difficulty thresholds:
+ - 0x00 Easiest
+ - 0x10 Goodluck
+ - 0x40 Power Glove, and first progressive guild battle
+ - 0x80 Normal
+ - 0xa0 Princess
+ - 0xc0 Last progressive guild battle
+ - 0xff Hardest
+It's important that 0xc0 be winnable with some effort, and that 0x40 feel easier than 0x80.
+The priority for difficulty scaling is the guild battles.
+Goblin and Labyrinth games are unlikely to be encountered at nonstandard bias, so they're low priority.
+
+Election is special.
+Bias is driven by endorser count 0..6.
+ 0 not winnable
+ 1 not winnable
+ 2 not winnable
+ 3 0x80 Not winnable, pretty sure.
+ 4 0x50 Hitting every cycle isn't enough. Have to double most strokes. This is what I usually aim for.
+ 5 0x30 Lose if you do nothing. Win if you hit about half of the opportunities.
+ 6 0x00 Can't lose.
+Let's adjust this and make 3 endorsers just barely winnable.
+Target:
+ 0,1,2 Not winnable.
+ 3 Winnable if you hit mostly doubles.
+ 4 Winnable if you hit every stroke.
+ 5 Easy to win.
+ 6 Can't lose.
+
+.   1 fishing : Easy at any difficulty.
+.   2 chopping : Very hard at 0xff but I've done it.
+.   3 exterminating : Easy at 0xff if you know how, but not a guaranteed win.
+.   4 boomerang : Easy at any difficulty.
+.   5 strangling : Chancy but winnable at 0xff, and it's supposed to be hard.
+.   6 greenfish : Pretty sure the fishing games don't react to bias, and they don't need to.
+.   7 bluefish : ...a quick check and I didn't feel any difference at 0xff.
+.   8 redfish : ''
+.   9 placeholder : Ignore me.
+.  10 throwing : Very difficult but winnable at 0xff.
+   11 stealing
+   12 regex
+   13 racketeering
+   14 laziness
+   15 hiring
+   16 gobbling
+   17 erudition
+   18 crying
+   19 cobbling
+   20 apples
+X  21 election : Different, see above.
+.  22 watching : Modified, now perfectly winnable at 0xff.
+.  23 flapjack : I don't feel any difference per bias. Does it even do anything? I forget.
+X  24 topping : Due to timing, whichever player the hotdog starts moving toward is at a slight disadvantage. Adjust such that each player always gets the same amount of firing time.
+.  25 stacking : Winning at 0xff is possible but very chancy.
+.  26 shaking : No problem at 0xff.
+.  27 cakecarrying : 0xff is hard but doable.
+.  28 traffic : Always easy. At 0xff you have to spam it; at 0x00 you can move slow.
+X  29 cheesecutting : Not possible at 0xff, even if you hit every cheese. (maybe with lucky RNG, but 4 in a row I played perfectly and lost)
+   30 latin
+   31 rescuing
+   32 rebounding
+   33 fencing
+   34 jeter
+   35 homerunderby
+   36 surgery
+   37 cpr
+   38 stenography
+   39 sorting
+   40 slapping
+   41 shuffling
+   42 cheating
+   43 plumbing
+   44 building
+   45 sawing
+   46 lawnmowing
+   47 telekinesis
+   48 smashing
+   49 pushing
+   50 petrifying
+   51 mindcontrol
+   52 golf
+   53 counting
+   54 chess
+   55 broomrace
+   56 armwrestling
+   57 seamonster
+   58 shovelthrowing
+   59 skijump
+   60 curling
+   61 figureskating
+   62 bobsleigh
+   63 snowboard
+   64 hockey
+   65 medomat
+   66 morsecode
+   67 calligraphy
+   68 wrecking
+   69 weaving
+   70 tictactoe
+   71 fire
+   72 fission
+   73 flapping
+   74 frogeating
+   75 distancing
+   76 tempting
+   77 floechart
+   78 sonar
+   79 steering
+   80 sparing
+   81 snaring
+   82 skiing
+   83 mixing
+   84 stirring
+   85 cartography
+   86 jousting
+   87 scubatuba
+   88 math
+   89 cutting
+   90 breaching
+   91 cinematography
+   92 flying
+   93 ratrace
+   94 wrapping
+   95 flipping
+   96 dodging
+   97 ceilingtouching
+   98 balancing
+   99 bodyslam
+  100 pouring
+  101 oateating
+  102 remembering
+  103 whining
+  104 wining
+  105 chanting
+  106 poker
+  107 blackjack
+  108 robohorse
+  109 popping
+  110 hopscotch
+  111 jumprope
+  112 karatechop
+  113 climbing
+  114 swearing
+  115 crossing
+  116 parachute
+  117 pianothrowing
+  118 bouncing
+  119 rollerskates
+  120 pairing
+  121 fanning
+  122 surrounding
+  123 burrowing
+  124 drawing
+  125 sharing
+  126 licking
+  127 pilfering
+  128 skipping
+  129 scaring
+  130 photography
+  131 jewelry
+  132 juggling
+  133 harvesting
+  134 hurdles
+  135 invading
+  136 shovelling
+  137 factoring
+  138 imitation
+  139 clambaking
+  140 conducting
+  141 cannonball

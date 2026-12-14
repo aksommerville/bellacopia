@@ -69,6 +69,9 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] Check all the guild battles at the maximum progressive difficulty. I know at least Fencing is too hard.
 - - Rule of thumb: Since I'm very familiar with all of them already, I should be able to win at the maximum progressive difficulty without too much trouble.
 - [ ] Have the cartographer indicate incomplete zoos.
+- [ ] Zoo genie challenges you to defeat all of the zoo's monsters in one cage match, once you've caught them all. Like the progressive guild battles.
+- - Come to think of it, should there be some generalization of cage matches?
+- [ ] After buying matches, I want some lingering passive display of the new count. Consider applying to all quantity-item purchases.
 
 - Challenges for Ice Palace and other bonus zones. Underworld. Back of the temple? Goblins' cave?
 - - We can really cut loose with these and make them ridiculously hard, since they'll never be mandatory.
@@ -127,15 +130,19 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] calligraphy: Reduce time limit. No more than 30s, and what would 20 or 25 feel like?
 - [ ] chanting: I don't like how it stops mid-verse. Can we just hold at zero until the end of the current verse?
 - [ ] cheesecutting: Winner should fart at the end.
+- [ ] cheesecutting: Adjust difficulty.
 - [ ] climbing: Show the expected next key on each side, for human players.
+- [ ] election: Should be just barely winnable with 3 endorsements, right now it's not. See `etc/note/20261211-difficulty-review.txt`
 - [ ] fanning: Sound effects.
 - [ ] fire: Sound effects.
 - [ ] flapjack: Color the score counters like their flapjack.
+- [ ] flapjack: Is it my imagination, or is the game actually harder at easy bias? Tried as the first step in a progressive run and lost twice in a row.
 - [ ] mixing: CPU guesses way off, it's ridiculous. And can we add a "drain" button, to make darker?
 - [ ] racketeering: Try an option for red-and-blue 3d glasses. Maybe AUX2 to toggle? That's how Rad Racer did it.
 - [ ] seamonster: Butt ugly, and not in a good way.
 - [ ] snowboard: Scrape sound and flying snowflakes when you turn.
 - [ ] topping: Too many numbers. Use sliding bars instead.
+- [ ] topping: Adjust speed or time limit such that both players get exactly the same exposure. It matters at high bias.
 - [ ] weaving: If the first stroke is inconclusive, try others. Or maybe skip that first-stroke logic altogether, and give them whichever direction is more favorable.
 - [ ] wrapping: For certain gifts, allow delivering to my pocket instead of wrapping. Add candy, bomb, etc. Allow to get the Marionette and Bell this way?
 - [ ] Find more opportunities for special battle prizes like Stealing and Fishing.
