@@ -125,22 +125,58 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Lots of monsters everywhere, and we can put really hard ones down here.
 
 - Battle repairs.
+- [ ] bodyslam: Break ties on time. Important at 0xff.
 - [ ] broomrace: Get real prizes. Also don't call it "Broom Race", since that's a thing now.
 - - If there's real prizes, they need to be in addition to the score-bearing ones, like have two things available at once, otherwise Minimalists can't avoid them.
+- [ ] broomrace: Adjust difficulty. I can't even come close at 0xff.
 - [ ] calligraphy: Reduce time limit. No more than 30s, and what would 20 or 25 feel like?
+- [ ] ceilingtouching: Adjust difficulty. I can't win at 0xff.
+- - Also, Would it make sense to terminate when a player reaches 50%?
 - [ ] chanting: I don't like how it stops mid-verse. Can we just hold at zero until the end of the current verse?
+- - Also tweak the difficulty; 0xff is not currently winnable.
 - [ ] cheesecutting: Winner should fart at the end.
 - [ ] cheesecutting: Adjust difficulty.
+- [ ] clambaking: Sound effects.
 - [ ] climbing: Show the expected next key on each side, for human players.
+- - Ensure 0xff is winnable, right now I can't.
+- [ ] cpr: Adjust difficulty. High end is too hard.
+- [ ] drawing: Show theshold and explain somehow that the monster has to shoot first.
 - [ ] election: Should be just barely winnable with 3 endorsements, right now it's not. See `etc/note/20261211-difficulty-review.txt`
+- [ ] erudition: Adjust difficulty. High end is too hot.
 - [ ] fanning: Sound effects.
+- - Also adjust difficulty; I can't win at 0xff.
+- [ ] fencing: Adjust difficulty, bring down the high end.
 - [ ] fire: Sound effects.
+- [ ] fire: Adjust difficulty. High end is just a bit hot.
 - [ ] flapjack: Color the score counters like their flapjack.
 - [ ] flapjack: Is it my imagination, or is the game actually harder at easy bias? Tried as the first step in a progressive run and lost twice in a row.
+- [ ] flipping: Adjust difficulty. Currently not possible at 0xff.
+- [ ] flying: Adjust difficulty. Less speed variation; at 0xff I don't think it's winnable.
+- [ ] gobbling: Adjust difficulty. Tone down the variance a little, it's still too hard at 0xff.
+- [ ] homerunderby: Adjust difficulty. Aim for 3 HR but only half a bat, at 0xff.
+- [ ] hopscotch: Some visual indication when a cell becomes ready. And I think even with that, we need to nerf the high end a little.
+- [ ] invading: It still feels heavily biased toward the defender.
+- [ ] jeter: Adjust difficulty, I don't think 0xff is winnable.
+- [ ] jewelry: Adjust difficulty, I don't think 0xff is winnable.
+- [ ] karatechop: Adjust difficulty. 0xff doesn't seem winnable.
+- [ ] lawnmowing: Adjust difficulty. Turn down the high end a little.
 - [ ] mixing: CPU guesses way off, it's ridiculous. And can we add a "drain" button, to make darker?
+- - Also, at 0xff, I've finished visually closer (to my eye) but CPU wins. What gives?
+- [ ] pairing: Maybe a penalty for a wrong guess? Or give the two players different challenge socks. As is, you can just spam the board and win every time.
+- [ ] pianothrowing: Adjust difficulty. 0xff doesn't look possible.
+- [ ] plumbing: Adjust difficulty. Maybe nix CPU speed adjustment, if we're doing that.
 - [ ] racketeering: Try an option for red-and-blue 3d glasses. Maybe AUX2 to toggle? That's how Rad Racer did it.
+- [ ] scubatuba: Adjust difficulty. Too hard at 0xff.
 - [ ] seamonster: Butt ugly, and not in a good way.
+- [ ] slapping: Adjust difficulty. Bring down the high end.
+- [ ] smashing: Adjust difficulty. I can tie at 0xff but can't win.
+- [ ] snaring: Adjust difficulty. High end just a smidge too hard.
 - [ ] snowboard: Scrape sound and flying snowflakes when you turn.
+- [ ] sonar: Adjust difficulty. 0xff is way too hard.
+- [ ] sorting: Adjust difficulty, make 0xff winnable.
+- [ ] stealing: Adjust difficulty, make 0xff winnable.
+- [ ] telekinesis: Adjust difficulty for the high end, also give some ongoing quality feedback. Flying "+1" etc.
+- [ ] tempting: Adjust difficulty. 0xff is unwinnable.
 - [ ] topping: Too many numbers. Use sliding bars instead.
 - [ ] topping: Adjust speed or time limit such that both players get exactly the same exposure. It matters at high bias.
 - [ ] weaving: If the first stroke is inconclusive, try others. Or maybe skip that first-stroke logic altogether, and give them whichever direction is more favorable.

@@ -40,16 +40,16 @@ Target:
 .   8 redfish : ''
 .   9 placeholder : Ignore me.
 .  10 throwing : Very difficult but winnable at 0xff.
-   11 stealing
-   12 regex
-   13 racketeering
-   14 laziness
-   15 hiring
-   16 gobbling
-   17 erudition
-   18 crying
-   19 cobbling
-   20 apples
+X  11 stealing : Seems just barely impossible at 0xff.
+.  12 regex : You have to know all the strings, but once you do it's easy.
+.  13 racketeering : Very difficult but possible.
+.  14 laziness : Always chancey but often possible at 0xff.
+.  15 hiring
+X  16 gobbling : I've won at 0xff but it's chancey. Tone it down.
+X  17 erudition : Impossible at 0xff, for me at least.
+.  18 crying : Super hard but doable.
+.  19 cobbling
+.  20 apples : Always easy; this one is meant as a giveaway.
 X  21 election : Different, see above.
 .  22 watching : Modified, now perfectly winnable at 0xff.
 .  23 flapjack : I don't feel any difference per bias. Does it even do anything? I forget.
@@ -59,115 +59,115 @@ X  24 topping : Due to timing, whichever player the hotdog starts moving toward 
 .  27 cakecarrying : 0xff is hard but doable.
 .  28 traffic : Always easy. At 0xff you have to spam it; at 0x00 you can move slow.
 X  29 cheesecutting : Not possible at 0xff, even if you hit every cheese. (maybe with lucky RNG, but 4 in a row I played perfectly and lost)
-   30 latin
-   31 rescuing
-   32 rebounding
-   33 fencing
-   34 jeter
-   35 homerunderby
-   36 surgery
-   37 cpr
-   38 stenography
-   39 sorting
-   40 slapping
-   41 shuffling
-   42 cheating
-   43 plumbing
-   44 building
-   45 sawing
-   46 lawnmowing
-   47 telekinesis
-   48 smashing
-   49 pushing
-   50 petrifying
-   51 mindcontrol
-   52 golf
-   53 counting
-   54 chess
-   55 broomrace
-   56 armwrestling
-   57 seamonster
-   58 shovelthrowing
-   59 skijump
-   60 curling
-   61 figureskating
-   62 bobsleigh
-   63 snowboard
-   64 hockey
-   65 medomat
-   66 morsecode
-   67 calligraphy
-   68 wrecking
-   69 weaving
-   70 tictactoe
-   71 fire
-   72 fission
-   73 flapping
-   74 frogeating
-   75 distancing
-   76 tempting
-   77 floechart
-   78 sonar
-   79 steering
-   80 sparing
-   81 snaring
-   82 skiing
-   83 mixing
-   84 stirring
-   85 cartography
-   86 jousting
-   87 scubatuba
-   88 math
-   89 cutting
-   90 breaching
-   91 cinematography
-   92 flying
-   93 ratrace
-   94 wrapping
-   95 flipping
-   96 dodging
-   97 ceilingtouching
-   98 balancing
-   99 bodyslam
-  100 pouring
-  101 oateating
-  102 remembering
-  103 whining
-  104 wining
-  105 chanting
-  106 poker
-  107 blackjack
-  108 robohorse
-  109 popping
-  110 hopscotch
-  111 jumprope
-  112 karatechop
-  113 climbing
-  114 swearing
-  115 crossing
-  116 parachute
-  117 pianothrowing
-  118 bouncing
-  119 rollerskates
-  120 pairing
-  121 fanning
-  122 surrounding
-  123 burrowing
-  124 drawing
-  125 sharing
-  126 licking
-  127 pilfering
-  128 skipping
-  129 scaring
-  130 photography
-  131 jewelry
-  132 juggling
-  133 harvesting
-  134 hurdles
-  135 invading
-  136 shovelling
-  137 factoring
-  138 imitation
-  139 clambaking
-  140 conducting
-  141 cannonball
+.  30 latin : No problem.
+.  31 rescuing : Basically the same game always, and at 0xff CPU still misses one. Fine.
+.  32 rebounding : Just the paddle size changes, still winnable at 0xff.
+X  33 fencing : No way is 0xff winnable.
+X  34 jeter : Doesn't seem winnable at 0xff.
+X  35 homerunderby : CPU is too good at the high end.
+.  36 surgery : Fine.
+X  37 cpr : I can win at 0xc0 but not 0xff, turn it down a little.
+.  38 stenography : Very hard at the high end but I think ok. I can win it at 0xff.
+X  39 sorting : Too hard at 0xff.
+X  40 slapping : Tune down the high end.
+.  41 shuffling : Very hard at 0xff but I can sometimes win.
+.  42 cheating : Fine
+X  43 plumbing : I can win at 0xc0 but not 0xff. Are we adjusting both elevation and CPU speed? Elevation might be enough.
+.  44 building : Easy
+.  45 sawing : Easy
+X  46 lawnmowing : I've beaten 0xff but it's pure luck and I almost always lose. Turn it down.
+X  47 telekinesis : I can't win at 0xff and it's not really telling me why.
+X  48 smashing : High end is a smidge too high.
+x  49 pushing : Always winnable if you play dirty.
+.  50 petrifying : Fine.
+.  51 mindcontrol : Hard but good.
+.  52 golf : Fine.
+.  53 counting : Fine.
+.  54 chess : Fine.
+X  55 broomrace : I can't win at 0xff, I usually don't get a single thing.
+.  56 armwrestling : Fine.
+.  57 seamonster : Not a game.
+.  58 shovelthrowing : No difficulty.
+.  59 skijump : Hard but fine.
+.  60 curling : Fine.
+X  61 figureskating : I can't win at 0xff.
+.  62 bobsleigh : Fine.
+.  63 snowboard : Fine.
+.  64 hockey : Hard but good.
+.  65 medomat : No difficulty.
+.  66 morsecode : Amazingly, it works due to CPU mistakes.
+.  67 calligraphy : Fine.
+.  68 wrecking : Fine.
+.  69 weaving : Fine.
+.  70 tictactoe : Fine (no change?)
+X  71 fire : I can't win at 0xff, not sure it's even possible.
+.  72 fission : Fine.
+.  73 flapping : Fine.
+.  74 frogeating : Winnable but I usually tie.
+.  75 distancing : Winnable but very hard.
+X  76 tempting : I can't win at 0xff.
+.  77 floechart : Fine.
+X  78 sonar : I can't win at 0xff, and couldn't in a few tries at 0xc0 either.
+.  79 steering : Chancey but I have won at 0xff.
+.  80 sparing : Only way to win, I think, is to strike one pin immediately and hope he misses, which he often does. I'm ok with this.
+X  81 snaring : Just a hair too hard at 0xff.
+.  82 skiing : Chancey but winnable sometimes. I think it's ok.
+X  83 mixing : Needs some attention, and not just the difficulty.
+.  84 stirring
+.  85 cartography
+.  86 jousting
+X  87 scubatuba : Too hard, I can't win at 0xff.
+.  88 math
+.  89 cutting
+.  90 breaching
+.  91 cinematography : Crazy but winnable; you have to zoom out.
+X  92 flying : Speed is way too variable.
+.  93 ratrace : You have to cut him off at 0xff. It's usually possible.
+.  94 wrapping
+X  95 flipping : Not possible at 0xff.
+.  96 dodging
+X  97 ceilingtouching : Doesn't seem possible.
+.  98 balancing : Extremely difficulty but winnable. And it's a pure test of skill, I love it.
+X  99 bodyslam : Perfectly winnable, but we don't break ties by time. We should.
+. 100 pouring
+. 101 oateating
+. 102 remembering
+. 103 whining
+. 104 wining : To win, you have to block him. It's evil, I love it.
+X 105 chanting : Doesn't seem winnable at 0xff.
+. 106 poker : Monster always wins at 0xff because of the goodluck rule (he always starts with two pair). It's fine.
+. 107 blackjack
+. 108 robohorse
+. 109 popping
+X 110 hopscotch : Needs toned down a little. I've won once, but it's too hard.
+. 111 jumprope
+X 112 karatechop : High end doesn't seem possible.
+X 113 climbing : Can't win at 0xff but this needs some rework anyway.
+. 114 swearing
+. 115 crossing
+. 116 parachute
+X 117 pianothrowing : Doesn't seem possible at 0xff.
+. 118 bouncing : Chancey but usually just barely winnable at 0xff.
+. 119 rollerskates
+. 120 pairing : I might revamp this, but as is it's fine.
+X 121 fanning : I can't win at 0xff.
+. 122 surrounding
+. 123 burrowing : You have to get the rhythm just so, but yeah, it's good.
+X 124 drawing : I don't even know what the threshold is...
+. 125 sharing
+. 126 licking
+. 127 pilfering
+. 128 skipping : Best you can do is tie. But I think that's ok.
+. 129 scaring
+. 130 photography
+X 131 jewelry : I can't win at 0xff.
+. 132 juggling
+. 133 harvesting
+. 134 hurdles
+X 135 invading : Strong bias toward defender, apparent at 0xff.
+. 136 shovelling
+. 137 factoring : Supposed to be impossible.
+. 138 imitation
+. 139 clambaking
+. 140 conducting
+. 141 cannonball
