@@ -5,18 +5,17 @@
 #include "game/bellacopia.h"
 
 #define PLAYER_LIMIT 8
-#define MAYOR_PERIOD      0.500
-#define ENDORSER_PERIOD   2.500
+#define MAYOR_PERIOD      0.700
 #define PERIOD_FUZZ       1.125 /* >1. */
-#define ARM_TIME          0.100
+#define ARM_TIME          0.250
 #define BALLOT_LIMIT 32
 #define BALLOT_TIME 0.500
 #define BALLOT_HEIGHT 50.0
-#define SPINNER_DT_MIN 3.000
-#define SPINNER_DT_MAX 6.000
-#define SPINNER_RANGE_MIN 0.500
-#define SPINNER_RANGE_MAX 2.000
-#define SCORE_LIMIT 100 /* Stop producing ballots when the combined score reaches this. Ones in flight will still count, so this is not the final range. */
+#define SPINNER_DT_MIN 3.500
+#define SPINNER_DT_MAX 3.500
+#define SPINNER_RANGE_MIN 1.200
+#define SPINNER_RANGE_MAX 1.200
+#define SCORE_LIMIT 100
 
 struct battle_election {
   struct battle hdr;
@@ -43,6 +42,9 @@ struct battle_election {
     double spinnerhighlight;
     uint32_t color;
     uint32_t highlight;
+    int reportc; // Human players, we'll show how many votes they cast at the end of each cycle.
+    double reportclock; // ...fading out.
+    int report_collect;
   } playerv[PLAYER_LIMIT];
   int playerc;
   
@@ -75,27 +77,27 @@ static int election_count_party(const struct battle *battle,int party) {
 /* Init player.
  */
  
-static struct player *player_add(struct battle *battle,int human,int face,int party) {
+static struct player *player_add(struct battle *battle,int human,int face,int party,double skill) {
   if (BATTLE->playerc>=PLAYER_LIMIT) return 0;
   struct player *player=BATTLE->playerv+BATTLE->playerc++;
   player->who=BATTLE->playerc-1;
+  player->skill=skill;
+  player->report_collect=-1;
   
   if (player->party=party) { // Right.
-    player->skill=(double)battle->args.bias/255.0;
     player->dstx=(FBW*2)/3;
     player->dsty=120;
     player->xform=EGG_XFORM_XREV;
   } else { // Left.
-    player->skill=1.0-(double)battle->args.bias/255.0;
     player->dstx=FBW/3;
     player->dsty=120;
   }
   
   player->human=human;
   if (player->human>0) { // Human.
-    player->periodlo=ENDORSER_PERIOD; // Won't be used, just don't let it be zero.
+    player->periodlo=1.0; // Won't be used, just don't let it be zero.
   } else if (player->human<0) { // Endorser.
-    player->periodlo=ENDORSER_PERIOD;
+    player->periodlo=1.0; // Will get overwritten after.
     switch (election_count_party(battle,party)) { // Me and the Principal both count, so the minimum is 2.
       case 2: player->dstx-=20; player->dsty-=10; break;
       case 3: player->dstx+=20; player->dsty-=10; break;
@@ -112,7 +114,7 @@ static struct player *player_add(struct battle *battle,int human,int face,int pa
   player->throwclock=((rand()&0xffff)*player->periodhi)/65535.0; // Random phase.
   player->pvinput=EGG_BTN_SOUTH;
   player->spinnert=((rand()&0xffff)*M_PI*2.0)/65535.0; // Random phase.
-  player->spinnerdt=SPINNER_DT_MIN*(1.0-player->skill)+SPINNER_DT_MAX*player->skill;
+  player->spinnerdt=SPINNER_DT_MAX*(1.0-player->skill)+SPINNER_DT_MIN*player->skill;
   player->spinnerrange=SPINNER_RANGE_MIN*player->skill+SPINNER_RANGE_MAX*(1.0-player->skill);
   
   player->color=0x808080ff;
@@ -153,22 +155,39 @@ static int election_player_cmp(const void *a,const void *b) {
  
 static int _election_init(struct battle *battle) {
 
-  // Add the principals first.
-  player_add(battle,battle->args.lctl,battle->args.lface,0);
-  player_add(battle,battle->args.rctl,battle->args.rface,1);
-  
-  /* In the usual man-vs-cpu battle, endorsements come from global flags.
+  /* When we play in story mode, the actual election, flags control the endorsers, and bias is taken literally by each player.
+   * Power Glove and Goodluck *do* affect elections.
+   * If we enter some other way, eg Arcade Mode, bias turns into the endorser apportionment, and all player biases are fixed at 0.5.
    */
+  int story_mode=0;
+  double lskill=0.5,rskill=0.5;
   if ((battle->args.lctl==1)&&(battle->args.rctl==0)&&!battle->args.no_store) {
-    player_add(battle,-1,NS_fld_endorse_food    ,store_get_fld(NS_fld_endorse_food    )?0:1);
-    player_add(battle,-1,NS_fld_endorse_public  ,store_get_fld(NS_fld_endorse_public  )?0:1);
-    player_add(battle,-1,NS_fld_endorse_athlete ,store_get_fld(NS_fld_endorse_athlete )?0:1);
-    player_add(battle,-1,NS_fld_endorse_hospital,store_get_fld(NS_fld_endorse_hospital)?0:1);
-    player_add(battle,-1,NS_fld_endorse_casino  ,store_get_fld(NS_fld_endorse_casino  )?0:1);
-    player_add(battle,-1,NS_fld_endorse_labor   ,store_get_fld(NS_fld_endorse_labor   )?0:1);
+    story_mode=1;
+    lskill=1.0-(double)battle->args.bias/255.0;
+    rskill=(double)battle->args.bias/255.0;
+  }
+
+  // Add the principals first.
+  player_add(battle,battle->args.lctl,battle->args.lface,0,lskill);
+  player_add(battle,battle->args.rctl,battle->args.rface,1,rskill);
+  
+  /* Flag-driven endorsers, in story mode.
+   */
+  if (story_mode) {
+    #define add1(tag) { \
+      int endorsed=store_get_fld(NS_fld_endorse_##tag); \
+      player_add(battle,-1,NS_fld_endorse_##tag,endorsed?0:1,endorsed?lskill:rskill); \
+    }
+    add1(food)
+    add1(public)
+    add1(athlete)
+    add1(hospital)
+    add1(casino)
+    add1(labor)
+    #undef add1
     
   /* Any other arrangement, apportion endorsers per bias.
-   * The counts come from bias and the selections are random.
+   * It is not possible to simulate the powerglove or goodluck cases in Debug Mode.
    */
   } else {
     // Don't overthink the order. Start with any order, then randomly swap pairs like a hundred times.
@@ -191,18 +210,67 @@ static int _election_init(struct battle *battle) {
         facev[b]=tmp;
       }
     }
-    int rec=(battle->args.bias*(ENDORSER_COUNT+1))/255;
-    if (rec<0) rec=0; else if (rec>ENDORSER_COUNT) rec=ENDORSER_COUNT;
-    int lec=ENDORSER_COUNT-rec;
+    // Threshold the counts such that Debug Mode's quantized biases select them.
+    // Quoth modal_arcade: const uint8_t snap[]={0x00,0x10,0x40,0x80,0xa0,0xc0,0xff};
+    int lec;
+         if (battle->args.bias>=0xf0) lec=0;
+    else if (battle->args.bias>=0xc0) lec=1;
+    else if (battle->args.bias>=0xa0) lec=2;
+    else if (battle->args.bias>=0x80) lec=3;
+    else if (battle->args.bias>=0x40) lec=4;
+    else if (battle->args.bias>=0x10) lec=5;
+    else                              lec=6;
+    int rec=ENDORSER_COUNT-lec;
     int i;
     const int *face=facev;
-    for (i=lec;i-->0;face++) player_add(battle,-1,*face,0);
-    for (i=rec;i-->0;face++) player_add(battle,-1,*face,1);
+    for (i=lec;i-->0;face++) player_add(battle,-1,*face,0,0.5);
+    for (i=rec;i-->0;face++) player_add(battle,-1,*face,1,0.5);
   }
   
   /* Now sort (playerv) in render order.
    */
   qsort(BATTLE->playerv,BATTLE->playerc,sizeof(struct player),election_player_cmp);
+  
+  /* Tuning has been a challenge, so I'm putting a new thumb on the scale:
+   * Adjust endorsers' period based on their apportionment.
+   */
+  {
+    int lec=0;
+    struct player *player=BATTLE->playerv;
+    int i=BATTLE->playerc;
+    for (;i-->0;player++) if ((player->human<0)&&!player->party) lec++;
+    double per0=1.000,per1=1.000;
+    switch (lec) {
+      case 0: per0=1.000; per1=0.300; break; // per0 not relevant.
+      case 1: per0=1.500; per1=0.400; break;
+      case 2: per0=2.000; per1=0.500; break;
+      case 3: per0=2.000; per1=2.000; break;
+      case 4: per0=1.200; per1=0.700; break;
+      case 5: per0=1.700; per1=0.500; break;
+      case 6: per0=1.000; per1=1.000; break; // per1 not relevant.
+    }
+    for (player=BATTLE->playerv,i=BATTLE->playerc;i-->0;player++) {
+      if (player->human>=0) continue;
+      if (player->party) player->periodlo=per1;
+      else player->periodlo=per0;
+      player->periodhi=player->periodlo*PERIOD_FUZZ;
+      player->periodlo/=PERIOD_FUZZ;
+      player->throwclock=((rand()&0xffff)*player->periodhi)/65535.0; // Random phase.
+    }
+  }
+  /* ==== Measured Outcomes ====
+   * EC/BIAS | INTENT                   | ACTUAL
+   * --------|--------------------------|-------
+   * 0 0xff  | Impossible.              | ok
+   * 1 0xc0  | Impossible.              | ok
+   * 2 0xa0  | Impossible.              | ok. ha ha ha even the frame-perfect script can't win it
+   * 3 0x80  | 3 per cycle.             | ok. It tolerates some 2, but must be mostly 3.
+   * 4 0x40  | 2 per cycle.             | ok
+   * 5 0x10  | 1 per cycle.             | ok
+   * 6 0x00  | Can't lose.              | ok
+   * These aren't actual rules of course. Sometimes you meet the requirement but still lose.
+   * The critical threshold is 3 endorsers: I want that to be possible but very difficult.
+   */
   
   return 0;
 }
@@ -212,8 +280,8 @@ static int _election_init(struct battle *battle) {
  
 static void player_throw(struct battle *battle,struct player *player) {
 
-  // Stop when the score limit is reached.
-  if (BATTLE->scorev[0]+BATTLE->scorev[1]>=SCORE_LIMIT) {
+  // Stop when the score limit is reached, including those in flight.
+  if (BATTLE->scorev[0]+BATTLE->scorev[1]+BATTLE->ballotc>=SCORE_LIMIT) {
     return;
   }
   
@@ -224,6 +292,7 @@ static void player_throw(struct battle *battle,struct player *player) {
       return;
     }
     bm_sound_pan(RID_sound_throw,player->who?PLAYER_PAN:-PLAYER_PAN);
+    player->report_collect++;
   }
   
   if (BATTLE->ballotc>=BALLOT_LIMIT) return;
@@ -245,9 +314,23 @@ static void player_throw(struct battle *battle,struct player *player) {
  */
  
 static void player_update_man(struct battle *battle,struct player *player,double elapsed,int input) {
+
+  /* When the active period ends, report collected votes.
+   */
+  if (player->reportclock>0.0) player->reportclock-=elapsed;
+  if ((player->report_collect>=0)&&(player->spinnert>player->spinnerrange*0.5)) {
+    player->reportc=player->report_collect;
+    player->reportclock=0.500;
+    player->report_collect=-1;
+  } else if ((player->report_collect<0)&&(player->spinnert<0.0)&&(player->spinnert>=player->spinnerrange*-0.5)) {
+    player->report_collect=0;
+  }
+
   if (input!=player->pvinput) {
     if ((input&EGG_BTN_SOUTH)&&!(player->pvinput&EGG_BTN_SOUTH)) {
       player_throw(battle,player);
+    } else if (!(input&EGG_BTN_SOUTH)&&(player->pvinput&EGG_BTN_SOUTH)) { // Drop my arm when the key is released.
+      player->armclock=0.0;
     }
     player->pvinput=input;
   }
@@ -381,6 +464,20 @@ static void spinner_render(struct battle *battle,struct player *player) {
   }
   graf_fancy(&g.graf,x,y,0x2a,0,0,NS_sys_tilesize,bgtint,bgprimary);
   graf_fancy(&g.graf,x,y,0x2b,0,(int8_t)((player->spinnert*128.0)/M_PI),NS_sys_tilesize,0,thumbprimary);
+  
+  /* Also the report card.
+   */
+  if (player->reportclock>0.0) {
+    uint8_t tileid;
+    if (player->reportc>9) tileid=0x3e;
+    else tileid=0x34+player->reportc;
+    int alpha=(int)((player->reportclock*255.0)/0.500);
+    if (alpha>0) {
+      if (alpha>0xff) alpha=0xff;
+      uint32_t primary=(player->color&0xffffff00)|alpha;
+      graf_fancy(&g.graf,x,y-NS_sys_tilesize,tileid,0,0,NS_sys_tilesize,0,primary);
+    }
+  }
 }
 
 /* One flying ballot.
@@ -426,6 +523,9 @@ static void _election_render(struct battle *battle) {
   int scorey=20;
   int lw=(BATTLE->scorev[0]*scorew)/scorescale;
   int rw=(BATTLE->scorev[1]*scorew)/scorescale;
+  if (BATTLE->scorev[0]+BATTLE->scorev[1]>=SCORE_LIMIT) { // Don't let rounding leave a gap when it's finished.
+    rw=scorew-lw;
+  }
   graf_fill_rect(&g.graf,scorex-1,scorey-1,scorew+2,scoreh+2,0x000000ff);
   graf_fill_rect(&g.graf,scorex,scorey,scorew,scoreh,0x606060ff);
   graf_fill_rect(&g.graf,scorex,scorey,lw,scoreh,0x411775ff);

@@ -21,6 +21,7 @@
 struct battle_drawing {
   struct battle hdr;
   double playtime; // Counts up.
+  int llimit,rlimit; // 0..999, what to display on the rules board. (rlimit) can be zero to show only (llimit), for man-vs-cpu.
   
   struct player {
     int who; // My index in this list.
@@ -74,8 +75,9 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   }
   
   player->state=STATE_START;
-  // I hit right around 200ms every single time.
-  player->threshold=0.200*(1.0-player->skill)+0.300*player->skill;
+  // I hit around 200..250ms every single time.
+  // 350 ms is a very long time.
+  player->threshold=0.240*(1.0-player->skill)+0.350*player->skill;
   
   if (player->human=human) { // Human.
     player->blackout=1;
@@ -104,9 +106,27 @@ static void player_init(struct battle *battle,struct player *player,int human,in
  */
  
 static int _drawing_init(struct battle *battle) {
-  battle_normalize_bias(&BATTLE->playerv[0].skill,&BATTLE->playerv[1].skill,battle);
-  player_init(battle,BATTLE->playerv+0,battle->args.lctl,battle->args.lface);
-  player_init(battle,BATTLE->playerv+1,battle->args.rctl,battle->args.rface);
+  struct player *l=BATTLE->playerv;
+  struct player *r=l+1;
+  
+  battle_normalize_bias(&l->skill,&r->skill,battle);
+  player_init(battle,l,battle->args.lctl,battle->args.lface);
+  player_init(battle,r,battle->args.rctl,battle->args.rface);
+  
+  /* Choose (llimit,rlimit) for displaying the rules board.
+   * We're not allowing anything even close to 1.0, but do check and clamp to 999 if necessary.
+   */
+  if (l->human&&!r->human) { // The usual case, man-vs-cpu: Set (llimit) from (l) and leave (rlimit) zero.
+    BATTLE->llimit=(int)(l->threshold*1000.0);
+  } else if (!l->human&&r->human) { // Same thing reversed. Allow it, but it's not actually reachable.
+    BATTLE->llimit=(int)(r->threshold*1000.0);
+  } else { // 2 humans or 2 CPUs. Show the symmetric display with both thresholds.
+    BATTLE->llimit=(int)(l->threshold*1000.0);
+    BATTLE->rlimit=(int)(r->threshold*1000.0);
+  }
+  if (BATTLE->llimit>999) BATTLE->llimit=999;
+  if (BATTLE->rlimit>999) BATTLE->rlimit=999;
+  
   return 0;
 }
 
@@ -271,7 +291,7 @@ static void drawing_combine_darts(struct battle *battle,struct dart *survivor,st
   // Who wins?
   double windx;
   double interval=follower->drawtime-initiator->drawtime;
-  int rptms=(int)(interval*1000.)+(rand()%11-5); // Randomize reported interval so it doesn't always look like a multiple of 16.
+  int rptms=(int)(interval*1000.0)+(rand()%11-5); // Randomize reported interval so it doesn't always look like a multiple of 16.
   if (rptms<1) rptms=1;
   drawing_set_label(battle,initiator,409,0);
   drawing_set_label(battle,follower,410,rptms);
@@ -463,6 +483,46 @@ static void label_render(struct battle *battle,struct player *player) {
   );
 }
 
+/* Draw the rules board front and center.
+ * There are two options (asymmetric or symmetric), distinguished by a zero (rlimit).
+ * Both are 4 tiles wide. Symmetric is one tile high and asymmetric two.
+ */
+ 
+static void drawing_3digit(struct battle *battle,int x,int y,int v) {
+  graf_tile(g_graf,x,y,0x90+(v/100)%10,0); x+=4;
+  graf_tile(g_graf,x,y,0x90+(v/10)%10,0); x+=4;
+  graf_tile(g_graf,x,y,0x90+v%10,0);
+}
+ 
+static void drawing_render_rules(struct battle *battle) {
+  int x1=(FBW>>1)-(NS_sys_tilesize>>1);
+  int x0=x1-NS_sys_tilesize;
+  int x2=x1+NS_sys_tilesize;
+  int x3=x2+NS_sys_tilesize;
+  int y1=FBH-20;
+  uint8_t bt=BATTLE->rlimit?0xf9:0xe9;
+  graf_set_image(g_graf,RID_image_battle_desert);
+  graf_tile(g_graf,x0,y1,bt+0,0);
+  graf_tile(g_graf,x1,y1,bt+1,0);
+  graf_tile(g_graf,x2,y1,bt+2,0);
+  graf_tile(g_graf,x3,y1,bt+3,0);
+  if (!BATTLE->rlimit) {
+    uint8_t tt=bt-0x10;
+    int y0=y1-NS_sys_tilesize;
+    graf_tile(g_graf,x0,y0,tt+0,0);
+    graf_tile(g_graf,x1,y0,tt+1,0);
+    graf_tile(g_graf,x2,y0,tt+2,0);
+    graf_tile(g_graf,x3,y0,tt+3,0);
+  }
+  graf_set_image(g_graf,RID_image_pause);
+  graf_set_tint(g_graf,0x866e5dff);
+  drawing_3digit(battle,x0-2,y1-3,BATTLE->llimit);
+  if (BATTLE->rlimit) {
+    drawing_3digit(battle,x3-6,y1-3,BATTLE->rlimit);
+  }
+  graf_set_tint(g_graf,0);
+}
+
 /* Render.
  */
  
@@ -486,6 +546,8 @@ static void _drawing_render(struct battle *battle) {
    */
   label_render(battle,l);
   label_render(battle,r);
+  
+  drawing_render_rules(battle);
 }
 
 /* Type definition.

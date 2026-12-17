@@ -24,11 +24,14 @@ Bias is driven by endorser count 0..6.
  6 0x00 Can't lose.
 Let's adjust this and make 3 endorsers just barely winnable.
 Target:
- 0,1,2 Not winnable.
- 3 Winnable if you hit mostly doubles.
- 4 Winnable if you hit every stroke.
- 5 Easy to win.
- 6 Can't lose.
+ 0,0xff Not winnable.
+ 1 0xc0 Not winnable.
+ 2 0xa0 Not winnable.
+ 3 0x80 Winnable if you hit mostly doubles.
+ 4 0x40 Winnable if you hit every stroke.
+ 5 0x10 Easy to win.
+ 6 0x00 Can't lose.
+Holy hell, we have the thumb's rotation speed on backward. It's faster at lower skill.
 
 .   1 fishing : Easy at any difficulty.
 .   2 chopping : Very hard at 0xff but I've done it.

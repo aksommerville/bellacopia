@@ -63,6 +63,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] Gate lots of regions with an NPC that you have to defeat in battle, like we did at the Temple. Maybe a policy that human monsters can't be rsprite, but can do this?
 - [ ] Gladiator Challenge. Use the ladder house in Botire. Get locked in a cage and you have win like 30 battles in a row.
 - [ ] `song:shifting_sand` should be in the main line. Pick one of the existing main line songs to use for Arcade mode.
+- - Maybe use `crawling_chaos` for Root Devil battles. That ought to be a distinct song, and chaos is too short for outerworld music anyway.
 - [x] Gate the last heart container with an immobile invincibull. You have to buy goodluck to get past him.
 - [ ] Consider a replacement story if you skip the kidnap bit by entering goblins' cave via the back door. "Once upon a time there was a programmer who made a clever puzzle, but the player outsmarted him..."
 - [ ] Heart container, purse upgrade, and election stories, what would it take to show the events in the order they actually happened?
@@ -89,6 +90,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Underground entrance house
 - - [ ] Public Sector Employees' Union
 - - [ ] Food Service Guild
+- - [ ] How about a dumpster somewhere that gets the log thrown in it?
 - [ ] Forest / Cheapside / Meadow
 - - [ ] Exteriors.
 - - [ ] Dot's house
@@ -142,8 +144,8 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [x] climbing: Show the expected next key on each side, for human players.
 - - Ensure 0xff is winnable, right now I can't.
 - [x] cpr: Adjust difficulty. High end is too hard.
-- [ ] drawing: Show theshold and explain somehow that the monster has to shoot first.
-- [ ] election: Should be just barely winnable with 3 endorsements, right now it's not. See `etc/note/20261211-difficulty-review.txt`
+- [x] drawing: Show theshold and explain somehow that the monster has to shoot first.
+- [x] election: Should be just barely winnable with 3 endorsements, right now it's not. See `etc/note/20261211-difficulty-review.txt`
 - [ ] erudition: Adjust difficulty. High end is too hot.
 - [ ] fanning: Sound effects.
 - - Also adjust difficulty; I can't win at 0xff.
