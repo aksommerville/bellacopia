@@ -516,7 +516,7 @@
 #define NS_battle_golf 52
 #define NS_battle_counting 53
 #define NS_battle_chess 54
-#define NS_battle_broomrace 55
+#define NS_battle_collecting 55
 #define NS_battle_armwrestling 56
 #define NS_battle_seamonster 57
 #define NS_battle_shovelthrowing 58
@@ -658,7 +658,7 @@
   _(golf) \
   _(counting) \
   _(chess) \
-  _(broomrace) \
+  _(collecting) \
   _(armwrestling) \
   _(seamonster) \
   _(shovelthrowing) \

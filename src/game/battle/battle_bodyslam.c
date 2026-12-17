@@ -12,6 +12,7 @@
 
 struct battle_bodyslam {
   struct battle hdr;
+  double totalelapsed;
   
   struct player {
     int who; // My index in this list.
@@ -40,6 +41,7 @@ struct battle_bodyslam {
     int done;
     double waitclock; // cpu
     double slamy; // cpu; begin slam when above this elevation
+    double slamtime; // Sample (totalelapsed) when the bodyslam starts -- earliest wins ties
   } playerv[2];
   
   struct egg_render_tile bgvtxv[BGVTX_LIMIT];
@@ -75,7 +77,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   if (player->human=human) { // Human.
     player->blackout=1;
   } else { // CPU.
-    player->waitclock=1.000+(2.000*(rand()&0xffff))/65535.0;
+    player->waitclock=0.500+(1.000*(rand()&0xffff))/65535.0;
     player->slamy=-0.010*(1.0-player->skill)-0.160*player->skill;
   }
   
@@ -281,6 +283,7 @@ static void player_update_common(struct battle *battle,struct player *player,dou
       player->gravitytime=0.001;
       if (player->inslam&&!player->pvinslam) { // For this one frame, we could miss a slam start. Pick it off here.
         player->slamming=1;
+        player->slamtime=BATTLE->totalelapsed;
         player_judge_slam(battle,player);
       }
     }
@@ -295,6 +298,7 @@ static void player_update_common(struct battle *battle,struct player *player,dou
           player->slamming=1;
           player->gravity=0.0;
           player->jumping=0;
+          player->slamtime=BATTLE->totalelapsed;
           player_judge_slam(battle,player);
         }
       }
@@ -359,6 +363,7 @@ static void player_update_common(struct battle *battle,struct player *player,dou
  
 static void _bodyslam_update(struct battle *battle,double elapsed) {
   if (battle->outcome>-2) return;
+  BATTLE->totalelapsed+=elapsed;
   
   struct player *player=BATTLE->playerv;
   int i=2;
@@ -370,6 +375,7 @@ static void _bodyslam_update(struct battle *battle,double elapsed) {
   
   /* If our timeout expires, call it.
    * Important that we not wait for the global timeout, since we might have one finished player.
+   * Ties are trivially possible if neither player starts. Otherwise they'd have to slam on the same frame to tie.
    */
   struct player *l=BATTLE->playerv;
   struct player *r=l+1;
@@ -377,6 +383,8 @@ static void _bodyslam_update(struct battle *battle,double elapsed) {
     if (l->done&&r->done) {
       if (l->breakc>r->breakc) battle->outcome=1;
       else if (l->breakc<r->breakc) battle->outcome=-1;
+      else if (l->slamtime<r->slamtime) battle->outcome=1;
+      else if (l->slamtime>r->slamtime) battle->outcome=-1;
       else battle->outcome=0;
     } else if (l->done) battle->outcome=1;
     else if (r->done) battle->outcome=-1;
@@ -384,6 +392,8 @@ static void _bodyslam_update(struct battle *battle,double elapsed) {
   } else if (l->done&&r->done) {
     if (l->breakc>r->breakc) battle->outcome=1;
     else if (l->breakc<r->breakc) battle->outcome=-1;
+    else if (l->slamtime<r->slamtime) battle->outcome=1;
+    else if (l->slamtime>r->slamtime) battle->outcome=-1;
     else battle->outcome=0;
   }
 }
@@ -405,11 +415,27 @@ static void player_render(struct battle *battle,struct player *player) {
  */
  
 static void _bodyslam_render(struct battle *battle) {
+  struct player *l=BATTLE->playerv;
+  struct player *r=l+1;
+  
   graf_fill_rect(g_graf,0,0,FBW,FBH,battle->ctab[BATTLE_COLOR_SKY]);
   graf_set_image(g_graf,RID_image_battle_tundra);
   graf_tile_batch(g_graf,BATTLE->bgvtxv,BATTLE->bgvtxc);
   player_render(battle,BATTLE->playerv+0);
   player_render(battle,BATTLE->playerv+1);
+  
+  /* When the first player slams, show the tie-break indicator.
+   */
+  int tiebreak=0;
+  if ((l->slamtime>0.0)&&(r->slamtime>0.0)) {
+    if (l->slamtime<r->slamtime) tiebreak=-1;
+    else if (l->slamtime>r->slamtime) tiebreak=1;
+  } else if (l->slamtime>0.0) tiebreak=-1;
+  else if (r->slamtime>0.0) tiebreak=1;
+  if (tiebreak) {
+    // A little low of the vertical center, trying to dodge the gameover report.
+    graf_tile(g_graf,FBW>>1,130,0xa8,(tiebreak<0)?EGG_XFORM_XREV:0);
+  }
 }
 
 /* Type definition.

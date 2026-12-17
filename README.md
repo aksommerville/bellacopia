@@ -125,10 +125,12 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Lots of monsters everywhere, and we can put really hard ones down here.
 
 - Battle repairs.
-- [ ] bodyslam: Break ties on time. Important at 0xff.
-- [ ] broomrace: Get real prizes. Also don't call it "Broom Race", since that's a thing now.
+- [x] bodyslam: Break ties on time. Important at 0xff.
+- [x] broomrace: Get real prizes. Also don't call it "Broom Race", since that's a thing now.
 - - If there's real prizes, they need to be in addition to the score-bearing ones, like have two things available at once, otherwise Minimalists can't avoid them.
-- [ ] broomrace: Adjust difficulty. I can't even come close at 0xff.
+- - From now on it's the "Collecting Contest".
+- - Decline on the real prizes. It's already a challenge.
+- [x] broomrace: Adjust difficulty. I can't even come close at 0xff. ...now 0xff is possible with skill and good RNG. 0xc0 is perfectly winnable, but always hard.
 - [ ] calligraphy: Reduce time limit. No more than 30s, and what would 20 or 25 feel like?
 - [ ] ceilingtouching: Adjust difficulty. I can't win at 0xff.
 - - Also, Would it make sense to terminate when a player reaches 50%?

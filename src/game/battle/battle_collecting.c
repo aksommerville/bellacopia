@@ -1,4 +1,4 @@
-/* battle_broomrace.c
+/* battle_collecting.c
  * Thirty Seconds Apothecary, played competitively in a fixed field like Super Sprint.
  */
 
@@ -6,21 +6,21 @@
 
 #define RADIUS 9.0
 #define THING_LIMIT 5
-#define TURNSPEED_WORST 2.000
+#define TURNSPEED_WORST 3.000
 #define TURNSPEED_BEST  4.000
-#define ACCEL_WORST     200.0
-#define ACCEL_BEST      500.0
-#define SPEEDMAX_WORST  120.0
-#define SPEEDMAX_BEST   200.0
+#define ACCEL_WORST     300.0
+#define ACCEL_BEST      400.0
+#define SPEEDMAX_WORST  150.0
+#define SPEEDMAX_BEST   180.0
 #define DECAY_WORST      80.0
 #define DECAY_BEST      400.0
 #define FUDGE_WORST      40.0
-#define FUDGE_BEST        2.0
+#define FUDGE_BEST       10.0
 #define FUDGE_TIME        5.0
 #define CPU_PENALTY     0.666
 #define FLDTOP             20
 
-struct battle_broomrace {
+struct battle_collecting {
   struct battle hdr;
   int choice;
   
@@ -53,14 +53,30 @@ struct battle_broomrace {
   double thingy;
   uint8_t thingtile;
   int thingseq;
+  double thinganimclock;
+  int thinganimframe;
+  // The next thing is always queued up, so we can show a ghost indicator for it.
+  double nextx,nexty;
+  uint8_t nexttile;
+  double nextanimclock;
+  int nextanimframe;
 };
 
-#define BATTLE ((struct battle_broomrace*)battle)
+#define BATTLE ((struct battle_collecting*)battle)
 
 /* Delete.
  */
  
-static void _broomrace_del(struct battle *battle) {
+static void _collecting_del(struct battle *battle) {
+}
+
+/* Choose a random next thing.
+ */
+ 
+static void collecting_choose_next_thing(struct battle *battle) {
+  BATTLE->nexttile=0x17+rand()%9;
+  BATTLE->nextx=10.0+(rand()%(FBW-20));
+  BATTLE->nexty=FLDTOP+10.0+(rand()%(FBH-20-FLDTOP));
 }
 
 /* Init player.
@@ -84,7 +100,9 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   if (player->human=human) { // Human.
     player->blackout=1;
   } else { // CPU.
-    player->speedmax*=CPU_PENALTY;
+    if (battle->args.lctl||battle->args.rctl) { // Other player is human, so take a CPU penalty.
+      player->speedmax*=CPU_PENALTY;
+    }
   }
   switch (face) {
     // 64 is Moon Song, if we want it.
@@ -103,11 +121,12 @@ static void player_init(struct battle *battle,struct player *player,int human,in
 /* New.
  */
  
-static int _broomrace_init(struct battle *battle) {
+static int _collecting_init(struct battle *battle) {
   battle_normalize_bias(&BATTLE->playerv[0].skill,&BATTLE->playerv[1].skill,battle);
   // or in simpler cases: BATTLE->difficulty=battle_scalar_difficulty(battle);
   player_init(battle,BATTLE->playerv+0,battle->args.lctl,battle->args.lface);
   player_init(battle,BATTLE->playerv+1,battle->args.rctl,battle->args.rface);
+  collecting_choose_next_thing(battle);
   return 0;
 }
 
@@ -279,8 +298,17 @@ static void player_update_common(struct battle *battle,struct player *player,dou
 /* Update.
  */
  
-static void _broomrace_update(struct battle *battle,double elapsed) {
+static void _collecting_update(struct battle *battle,double elapsed) {
   if (battle->outcome>-2) return;
+  
+  if ((BATTLE->nextanimclock-=elapsed)<=0.0) {
+    BATTLE->nextanimclock+=0.250;
+    if (++(BATTLE->nextanimframe)>=3) BATTLE->nextanimframe=0;
+  }
+  if ((BATTLE->thinganimclock-=elapsed)<=0.0) {
+    BATTLE->thinganimclock+=0.400;
+    if (++(BATTLE->thinganimframe)>=2) BATTLE->thinganimframe=0;
+  }
   
   // Update each player individually.
   struct player *player=BATTLE->playerv;
@@ -331,12 +359,17 @@ static void _broomrace_update(struct battle *battle,double elapsed) {
    */
   if (l->thingc>=THING_LIMIT) {
     battle->outcome=1;
+    BATTLE->nexttile=0;
+    BATTLE->thingtile=0;
   } else if (r->thingc>=THING_LIMIT) {
     battle->outcome=-1;
+    BATTLE->nexttile=0;
+    BATTLE->thingtile=0;
   } else if (!BATTLE->thingtile) {
-    BATTLE->thingtile=0x17+rand()%9;
-    BATTLE->thingx=10.0+(rand()%(FBW-20));
-    BATTLE->thingy=FLDTOP+10.0+(rand()%(FBH-20-FLDTOP));
+    BATTLE->thingtile=BATTLE->nexttile;
+    BATTLE->thingx=BATTLE->nextx;
+    BATTLE->thingy=BATTLE->nexty;
+    collecting_choose_next_thing(battle);
     BATTLE->thingseq++;
     l->fudgeclock=r->fudgeclock=FUDGE_TIME;
   }
@@ -360,12 +393,24 @@ static void player_render(struct battle *battle,struct player *player) {
 /* Render.
  */
  
-static void _broomrace_render(struct battle *battle) {
+static void _collecting_render(struct battle *battle) {
   graf_fill_rect(g_graf,0,0,FBW,FBH,0x808080ff);
   graf_set_image(g_graf,RID_image_battle_labyrinth);
   
+  if (BATTLE->nexttile) {
+    uint8_t tileid=0x26+BATTLE->nextanimframe;
+    graf_tile(g_graf,(int)BATTLE->nextx,(int)BATTLE->nexty,tileid,0);
+  }
   if (BATTLE->thingtile) {
-    graf_tile(g_graf,(int)BATTLE->thingx,(int)BATTLE->thingy,BATTLE->thingtile,0);
+    int x=(int)BATTLE->thingx;
+    int y=(int)BATTLE->thingy;
+    uint8_t shadowtileid=0x2f;
+    if (BATTLE->thinganimframe) {
+      y-=1;
+      shadowtileid+=0x10;
+    }
+    graf_tile(g_graf,x,y,shadowtileid,0);
+    graf_tile(g_graf,x,y,BATTLE->thingtile,0);
   }
   
   graf_set_image(g_graf,RID_image_broomrace);
@@ -389,9 +434,9 @@ static void _broomrace_render(struct battle *battle) {
 /* Type definition.
  */
  
-const struct battle_type battle_type_broomrace={
-  .name="broomrace",
-  .objlen=sizeof(struct battle_broomrace),
+const struct battle_type battle_type_collecting={
+  .name="collecting",
+  .objlen=sizeof(struct battle_collecting),
   .id=55,
   .strix_name=181,
   .no_article=0,
@@ -399,8 +444,8 @@ const struct battle_type battle_type_broomrace={
   .support_pvp=1,
   .support_cvc=1,
   .input=battle_input_horz_a,
-  .del=_broomrace_del,
-  .init=_broomrace_init,
-  .update=_broomrace_update,
-  .render=_broomrace_render,
+  .del=_collecting_del,
+  .init=_collecting_init,
+  .update=_collecting_update,
+  .render=_collecting_render,
 };
