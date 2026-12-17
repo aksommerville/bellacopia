@@ -12,6 +12,7 @@
 struct battle_cheesecutting {
   struct battle hdr;
   int next_target;
+  double target_cooldown; // Don't assign targets immediately after each other, give some space.
   
   struct player {
     int who; // My index in this list.
@@ -24,6 +25,8 @@ struct battle_cheesecutting {
     double droppage; // 0..1 = top..chop
     double droppaged;
     int score;
+    double fartclock;
+    int fartframe; // 0 is not a real frame; they start at 1 and can run oob. 1..6 are real.
     // Constant per skill:
     double drop_rate; // Positive.
     double lift_rate; // Negative.
@@ -62,6 +65,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   } else { // Right.
     player->who=1;
   }
+  player->fartclock=0.500; // Starts ticking after I win.
   if (player->human=human) { // Human.
   } else { // CPU.
     memset(player->plan,0xff,sizeof(player->plan));
@@ -93,10 +97,9 @@ static void player_init(struct battle *battle,struct player *player,int human,in
         player->tileid=0xc4;
       } break;
   }
-  // 4,-1 feels pretty good. 8,-3 is close to immediate, a good upper limit. 2,-0.5 is tolerable but leaning toward painful.
-  const double droplo= 2.000;
-  const double drophi= 8.000;
-  const double liftlo=-0.500;
+  const double droplo= 5.000;
+  const double drophi= 7.000;
+  const double liftlo=-2.000;
   const double lifthi=-3.000;
   player->drop_rate=droplo*(1.0-player->skill)+drophi*player->skill;
   player->lift_rate=liftlo*(1.0-player->skill)+lifthi*player->skill;
@@ -329,12 +332,61 @@ static void cheese_update(struct battle *battle,struct cheese *cheese,double ela
   }
 }
 
+/* Pick the next attacker cheese.
+ * This initially was random, but I don't like that.
+ * Some cheeses might be much further from the guillozone than others, and you can get multiple of the same player in a row.
+ * So we will bias heavily toward those in the middle.
+ * We don't touch the cheese, we just pick one.
+ * May return null; caller must tolerate that.
+ */
+ 
+static struct cheese *cheesecutting_choose_attacker(struct battle *battle) {
+  const double idealx=FBW*0.500;
+  const double idealy=FBH*0.250;
+  struct cheese *best=0;
+  double bestd2=999999.999;
+  struct cheese *cheese=BATTLE->cheesev;
+  int i=BATTLE->cheesec;
+  for (;i-->0;cheese++) {
+    if (cheese->target) continue; // Already spoken for.
+    double dx=cheese->x-idealx;
+    double dy=cheese->y-idealy;
+    double d2=dx*dx+dy*dy;
+    if (!best||(d2<bestd2)) {
+      best=cheese;
+      bestd2=d2;
+    }
+  }
+  return best;
+}
+
+/* Update the winning player, so they can fart.
+ */
+ 
+static void player_update_fart(struct battle *battle,struct player *player,double elapsed) {
+  if ((player->fartclock-=elapsed)>0.0) return;
+  player->fartclock+=0.150;
+  player->fartframe++;
+  if (player->fartframe==1) { // Starting the animation.
+    bm_sound_pan(RID_sound_herofart,player->who?PLAYER_PAN:-PLAYER_PAN);
+  }
+}
+
+static void player_update_lift(struct battle *battle,struct player *player,double elapsed) {
+  if (player->droppage<=0.0) return;
+  player->droppage+=player->lift_rate*elapsed;
+  if (player->droppage<0.0) {
+    player->droppage=0.0;
+  }
+}
+
 /* Update.
  */
  
 static void _cheesecutting_update(struct battle *battle,double elapsed) {
 
   /* When expired, keep animating the cheeses, but don't let them target anything, and don't update players.
+   * Do update the winning player; after declaring victory, they fart.
    */
   if (battle->outcome>-2) {
     struct cheese *cheese=BATTLE->cheesev;
@@ -343,6 +395,10 @@ static void _cheesecutting_update(struct battle *battle,double elapsed) {
       cheese->target=0;
       cheese_update(battle,cheese,elapsed);
     }
+    player_update_lift(battle,BATTLE->playerv,elapsed);
+    player_update_lift(battle,BATTLE->playerv+1,elapsed);
+    if (battle->outcome==1) player_update_fart(battle,BATTLE->playerv,elapsed);
+    else if (battle->outcome==-1) player_update_fart(battle,BATTLE->playerv+1,elapsed);
     return;
   }
   
@@ -383,15 +439,22 @@ static void _cheesecutting_update(struct battle *battle,double elapsed) {
     spawn_cheese(battle);
   }
   
-  /* If we're below the attacker target, pick one at random.
+  /* If we're below the attacker target, assign a new one.
    * The target alternates.
+   * We only check periodically (period established right here).
+   * Otherwise the first three cheeses are assigned immediately and it feels chunky.
    */
-  if (BATTLE->cheesec&&(attackerc<3)) {
-    struct cheese *attacker=BATTLE->cheesev+rand()%BATTLE->cheesec;
-    if (!attacker->target) {
-      attacker->target=BATTLE->playerv+BATTLE->next_target;
-      attacker->attack_stage=0;
-      BATTLE->next_target^=1;
+  if (BATTLE->target_cooldown>0.0) {
+    BATTLE->target_cooldown-=elapsed;
+  } else {
+    BATTLE->target_cooldown=0.333;
+    if (BATTLE->cheesec&&(attackerc<4)) {
+      struct cheese *attacker=cheesecutting_choose_attacker(battle);
+      if (attacker&&!attacker->target) {
+        attacker->target=BATTLE->playerv+BATTLE->next_target;
+        attacker->attack_stage=0;
+        BATTLE->next_target^=1;
+      }
     }
   }
 
@@ -432,6 +495,18 @@ static void player_render_lower(struct battle *battle,struct player *player) {
   if ((player->droppage>0.0)&&(player->droppaged>0.0)) herotile+=1;
   graf_tile(g_graf,herox,heroy,herotile,xform);
   graf_tile(g_graf,herox,heroy+NS_sys_tilesize,herotile+0x10,xform);
+  
+  // Fart.
+  if ((player->fartframe>=1)&&(player->fartframe<=6)) {
+    int fartx=herox;
+    int farty=heroy+NS_sys_tilesize;
+    if (xform) fartx+=NS_sys_tilesize;
+    else fartx-=NS_sys_tilesize;
+    uint8_t farttile=0x1d;
+    if (player->fartframe<4) farttile+=player->fartframe-1;
+    else farttile+=0x10+player->fartframe-4;
+    graf_tile(g_graf,fartx,farty,farttile,xform);
+  }
   
   // Back of guillotine.
   graf_tile(g_graf,guilx,guily+NS_sys_tilesize*0,0x64,xform);

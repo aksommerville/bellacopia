@@ -378,9 +378,6 @@ static void _juggling_update(struct battle *battle,double elapsed) {
     else if (l->lost) battle->outcome=-1;
     else if (r->lost) battle->outcome=1;
   }
-
-  //XXX
-  if (g_input[0]&EGG_BTN_AUX2) battle->outcome=1;
 }
 
 /* Render player.

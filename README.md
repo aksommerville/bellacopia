@@ -136,12 +136,12 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - Also, Would it make sense to terminate when a player reaches 50%?
 - [x] chanting: I don't like how it stops mid-verse. Can we just hold at zero until the end of the current verse?
 - - Also tweak the difficulty; 0xff is not currently winnable.
-- [ ] cheesecutting: Winner should fart at the end.
-- [ ] cheesecutting: Adjust difficulty.
-- [ ] clambaking: Sound effects.
-- [ ] climbing: Show the expected next key on each side, for human players.
+- [x] cheesecutting: Winner should fart at the end.
+- [x] cheesecutting: Adjust difficulty.
+- [x] clambaking: Sound effects.
+- [x] climbing: Show the expected next key on each side, for human players.
 - - Ensure 0xff is winnable, right now I can't.
-- [ ] cpr: Adjust difficulty. High end is too hard.
+- [x] cpr: Adjust difficulty. High end is too hard.
 - [ ] drawing: Show theshold and explain somehow that the monster has to shoot first.
 - [ ] election: Should be just barely winnable with 3 endorsements, right now it's not. See `etc/note/20261211-difficulty-review.txt`
 - [ ] erudition: Adjust difficulty. High end is too hot.

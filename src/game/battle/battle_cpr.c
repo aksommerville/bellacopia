@@ -7,10 +7,10 @@
 /* With these parameters, you can revive the patient in a bar or two less than the song's length.
  */
 #define THUMP_TIME     0.200 /* sec. How long do we stay compressed, visual indication and also input blackout. */
-#define INCREASE_BEST  0.170
+#define INCREASE_BEST  0.125
 #define INCREASE_WORST 0.110
-#define DECREASE_BEST  0.040
-#define DECREASE_WORST 0.050
+#define DECREASE_BEST  0.042
+#define DECREASE_WORST 0.047
 #define CPU_PENALTY    0.700 /* Multiplied to (increase) when there's one CPU player. */
 
 #define METRONOME_W 40 /* Must agree with graphics. */
@@ -84,7 +84,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   } else { // CPU.
     // CPU increase penalty is applied by _cpr_init.
     player->goodrange*=0.800;
-    player->errhi=0.040*player->skill+0.060*(1.0-player->skill);
+    player->errhi=0.045*player->skill+0.060*(1.0-player->skill);
     player->errlo=player->errhi*0.5;
     player->cpuclock=BATTLE->secperbeat*2.0; // Give the humans a wee head start.
   }

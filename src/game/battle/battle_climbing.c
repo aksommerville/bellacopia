@@ -9,6 +9,17 @@
 #define GROUNDY 160
 #define TOPY (GROUNDY-WALL_ROWC*NS_sys_tilesize)
 
+/* There are nine possible states for each player.
+ * We'll express state in 8 bits, with 0x30 for the left hand and 0x03 for the right.
+ * Also 0x40 and 0x04, one or the other, to indicate the most recent movement.
+ */
+#define SUBSTATE_OFF    0
+#define SUBSTATE_UP     1
+#define SUBSTATE_DOWN   2
+#define SUBSTATE_RECENT 4
+#define STATE_L_SHIFT 4
+#define STATE_R_SHIFT 0
+
 struct battle_climbing {
   struct battle hdr;
   
@@ -20,12 +31,13 @@ struct battle_climbing {
     uint8_t tileid;
     int x;
     double y;
-    int lstate,rstate; // State of each side. -1,0,1. Off the ground if both nonzero.
+    uint8_t state;
+    int lstate,rstate; // Input only; set by controller.
+    int pvlstate,pvrstate; // Only the generic update uses.
     double fallclock; // >0 and counting up, if we're falling.
     int blackout;
-    int pvlstate,pvrstate;
-    int lnext,rnext; // -1,0,1: Each stroke on a side must alternate direction.
-    int climbside; // -1,0,1; 0 only at the ground
+    //XXX int lnext,rnext; // -1,0,1: Each stroke on a side must alternate direction.
+    //XXX int climbside; // -1,0,1; 0 only at the ground
     double climb_interval;
     int win;
     double cpuclock;
@@ -56,14 +68,17 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->x=FBW-player->x;
   }
   
-  player->climb_interval=5.0*(1.0-player->skill)+10.0*player->skill;
+  player->climb_interval=7.0*(1.0-player->skill)+9.0*player->skill;
   
   if (player->human=human) { // Human.
     player->blackout=1;
   } else { // CPU.
+    // Rule of thumb: At 0x80, player should be able to recover from a fall in the lower half.
+    // At 0xff, any fall should be fatal, but beating the CPU is easy enough if you don't.
+    // Maintaining contact is harder than it sounds when you're going for speed.
     player->cpuclock=1.000; // Give the puny mortal a wee head start.
-    player->cputimehi=0.600*(1.0-player->skill)+0.350*player->skill;
-    player->cputimelo=player->cputimelo*0.5;
+    player->cputimehi=0.600*(1.0-player->skill)+0.300*player->skill;
+    player->cputimelo=player->cputimehi*0.5;
   }
   switch (face) {
     case NS_face_monster: {
@@ -147,14 +162,15 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
     if (!player->lstate&&!player->rstate) {
       if (rand()&1) player->lstate=-1; else player->rstate=-1;
     } else if (!player->lstate) {
-      if (player->lnext) player->lstate=player->lnext;
-      else player->lstate=-1;
+      player->lstate=-1;
     } else if (!player->rstate) {
-      if (player->rnext) player->rstate=player->rnext;
-      else player->rstate=-1;
+      player->rstate=-1;
     } else { // Both on. Pick one to release.
-      if (player->climbside<0) player->rstate=0;
-      else player->lstate=0;
+      if (player->state&(SUBSTATE_RECENT<<STATE_L_SHIFT)) {
+        player->rstate=-player->rstate;
+      } else {
+        player->lstate=-player->lstate;
+      }
     }
   }
 }
@@ -166,7 +182,10 @@ static void player_update_common(struct battle *battle,struct player *player,dou
 
   /* If we already won, great, stop doing things.
    */
-  if (player->win) return;
+  if (player->win) {
+    player->state=0;
+    return;
+  }
 
   /* If we're falling, all we do is fall.
    */
@@ -177,49 +196,79 @@ static void player_update_common(struct battle *battle,struct player *player,dou
       player->fallclock=0.0;
       bm_sound_pan(RID_sound_bump,player->who?PLAYER_PAN:-PLAYER_PAN);
     }
+    player->state=0;
     return;
   }
   
   /* Things only happen when input states change.
    */
   if ((player->pvlstate!=player->lstate)||(player->pvrstate!=player->rstate)) {
-    if (!player->lstate&&!player->rstate) { // No hands!
-      if (player->y<GROUNDY) {
-        player->fallclock=0.001;
-        player->climbside=0;
-        player->lnext=0;
-        player->rnext=0;
-        bm_sound_pan(RID_sound_oops,player->who?PLAYER_PAN:-PLAYER_PAN);
+    int result=0; // -1=fall, 0=noop, 1=climb
+    
+    /* If both arms change at once, it's a foul.
+     */
+    if ((player->lstate!=player->pvlstate)&&(player->rstate!=player->pvrstate)) {
+      result=-1;
+      
+    /* Whichever arm is most recently changed must hold its state.
+     */
+    } else if ((player->state&(SUBSTATE_RECENT<<STATE_L_SHIFT))&&(player->lstate!=player->pvlstate)) {
+      result=-1;
+    } else if ((player->state&(SUBSTATE_RECENT<<STATE_R_SHIFT))&&(player->rstate!=player->pvrstate)) {
+      result=-1;
+    
+    /* If neither arm has the recent flag, set the initial state.
+     */
+    } else if (!(player->state&((SUBSTATE_RECENT<<STATE_L_SHIFT)|(SUBSTATE_RECENT<<STATE_R_SHIFT)))) {
+      result=1;
+           if (player->lstate<0) player->state=(SUBSTATE_RECENT|SUBSTATE_UP)<<STATE_L_SHIFT;
+      else if (player->lstate>0) player->state=(SUBSTATE_RECENT|SUBSTATE_DOWN)<<STATE_L_SHIFT;
+      else if (player->rstate<0) player->state=(SUBSTATE_RECENT|SUBSTATE_UP)<<STATE_R_SHIFT;
+      else if (player->rstate>0) player->state=(SUBSTATE_RECENT|SUBSTATE_DOWN)<<STATE_R_SHIFT;
+      else result=0;
+      
+    /* If the non-recent arm changed to something other than its sticky state,
+     * commit the state change, toggle the recent bit, and climb.
+     */
+    } else if ((player->state&(SUBSTATE_RECENT<<STATE_L_SHIFT))&&(player->rstate!=player->pvrstate)&&player->rstate) {
+      if ((player->rstate<0)&&(((player->state>>STATE_R_SHIFT)&3)!=SUBSTATE_UP)) {
+        result=1;
+        player->state=(player->state&0x30)|((SUBSTATE_RECENT|SUBSTATE_UP)<<STATE_R_SHIFT);
+      } else if ((player->rstate>0)&&(((player->state>>STATE_R_SHIFT)&3)!=SUBSTATE_DOWN)) {
+        result=1;
+        player->state=(player->state&0x30)|((SUBSTATE_RECENT|SUBSTATE_DOWN)<<STATE_R_SHIFT);
       }
-    } else if (player->lstate&player->rstate) { // Both hands connected: Climb. (or noop, if you touch the same side twice)
-      if (player->lstate!=player->pvlstate) {
-        if ((player->climbside>=0)&&(!player->lnext||(player->lnext==player->lstate))) {
-          bm_sound_pan(RID_sound_uimotion,player->who?PLAYER_PAN:-PLAYER_PAN);
-          player->climbside=-1;
-          player->y-=player->climb_interval;
-        }
-        player->lnext=-player->lstate;
+    } else if ((player->state&(SUBSTATE_RECENT<<STATE_R_SHIFT))&&(player->lstate!=player->pvlstate)&&player->lstate) {
+      if ((player->lstate<0)&&(((player->state>>STATE_L_SHIFT)&3)!=SUBSTATE_UP)) {
+        result=1;
+        player->state=(player->state&0x03)|((SUBSTATE_RECENT|SUBSTATE_UP)<<STATE_L_SHIFT);
+      } else if ((player->lstate>0)&&(((player->state>>STATE_L_SHIFT)&3)!=SUBSTATE_DOWN)) {
+        result=1;
+        player->state=(player->state&0x03)|((SUBSTATE_RECENT|SUBSTATE_DOWN)<<STATE_L_SHIFT);
+      }
+    }
+    
+    /* Did we fall or climb?
+     */
+    if (result<0) {
+      player->state=0;
+      player->fallclock=0.001;
+      bm_sound_pan(RID_sound_oops,player->who?PLAYER_PAN:-PLAYER_PAN);
+    } else if (result>0) {
+      if (!(player->state&0x30)||!(player->state&0x03)) { // One hand remains zero so we're still on the ground. Not a full lift.
+        player->y-=1.0;
       } else {
-        if ((player->climbside<=0)&&(!player->rnext||(player->rnext==player->rstate))) {
-          bm_sound_pan(RID_sound_uimotion,player->who?PLAYER_PAN:-PLAYER_PAN);
-          player->climbside=1;
-          player->y-=player->climb_interval;
-        }
-        player->rnext=-player->rstate;
+        player->y-=player->climb_interval;
       }
       if (player->y<=TOPY) {
         player->y=TOPY-6;
         player->win=1;
         bm_sound_pan(RID_sound_treasure,player->who?PLAYER_PAN:-PLAYER_PAN);
-      }
-    } else if (!player->climbside) { // First contact, at the ground.
-      bm_sound_pan(RID_sound_collect,player->who?PLAYER_PAN:-PLAYER_PAN);
-      if (player->lstate) {
-        player->climbside=-1;
       } else {
-        player->climbside=1;
+        bm_sound_pan(RID_sound_uimotion,player->who?PLAYER_PAN:-PLAYER_PAN);
       }
     }
+      
     player->pvlstate=player->lstate;
     player->pvrstate=player->rstate;
   }
@@ -258,12 +307,12 @@ static void player_render(struct battle *battle,struct player *player) {
   if (player->win) { // Sitting on top.
     tileid+=5;
   } else if (player->y>=GROUNDY) { // On the ground: +0,1,2 = neutral,left,right
-    if (player->climbside<0) tileid+=1;
-    else if (player->climbside>0) tileid+=2;
+    if (player->state&(SUBSTATE_RECENT<<STATE_L_SHIFT)) tileid+=1;
+    else if (player->state&(SUBSTATE_RECENT<<STATE_R_SHIFT)) tileid+=2;
   } else if (player->fallclock>0.0) { // Falling.
     tileid+=6;
   } else { // Climbing.
-    if (player->climbside<0) tileid+=3;
+    if (player->state&(SUBSTATE_RECENT<<STATE_L_SHIFT)) tileid+=3;
     else tileid+=4;
   }
   graf_tile(g_graf,player->x,y,tileid,0);
@@ -271,6 +320,22 @@ static void player_render(struct battle *battle,struct player *player) {
     int haty=y-4-(int)(player->fallclock*30.0);
     graf_tile(g_graf,player->x,haty,player->tileid+7,0);
   }
+}
+
+/* Decorative safety sign.
+ */
+ 
+static void sign_render(int x1,uint8_t tileid) {
+  int x0=x1-NS_sys_tilesize;
+  int x2=x1+NS_sys_tilesize;
+  int y1=GROUNDY-(NS_sys_tilesize>>1)+2;
+  int y0=y1-NS_sys_tilesize;
+  graf_tile(g_graf,x0,y0,tileid+0x00,0);
+  graf_tile(g_graf,x1,y0,tileid+0x01,0);
+  graf_tile(g_graf,x2,y0,tileid+0x02,0);
+  graf_tile(g_graf,x0,y1,tileid+0x10,0);
+  graf_tile(g_graf,x1,y1,tileid+0x11,0);
+  graf_tile(g_graf,x2,y1,tileid+0x12,0);
 }
 
 /* Render.
@@ -286,6 +351,11 @@ static void _climbing_render(struct battle *battle) {
   
   player_render(battle,BATTLE->playerv+0);
   player_render(battle,BATTLE->playerv+1);
+  
+  /* Decorative safety signs at the floor, off to the sides.
+   */
+  sign_render(50,0x51);
+  sign_render(FBW-50,0x54);
 }
 
 /* Type definition.

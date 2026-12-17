@@ -25,6 +25,7 @@ struct battle_clambaking {
     double clamclock;
     double cpuattnclock; // CPU only looks at the clam at discrete intervals.
     double cpuattnlo,cpuattnhi;
+    double soundclock;
   } playerv[2];
 };
 
@@ -139,6 +140,10 @@ static void player_update_common(struct battle *battle,struct player *player,dou
   }
   
   if (player->burning) {
+    if ((player->soundclock-=elapsed)<=0.0) {
+      player->soundclock+=0.200;
+      bm_sound_pan(RID_sound_breathe_fire,player->who?PLAYER_PAN:-PLAYER_PAN);
+    }
     if ((player->flameclock-=elapsed)<=0.0) {
       player->flameclock+=0.100+((rand()&0xffff)*0.100)/65535.0;
       switch (player->flameframe) {
@@ -154,13 +159,20 @@ static void player_update_common(struct battle *battle,struct player *player,dou
       player->score-=player->downrate*elapsed;
       if (player->score<0.0) player->score=0.0;
     }
+  } else {
+    player->soundclock=0.0;
   }
   
   if (battle->outcome==-2) {
     if ((player->clamclock-=elapsed)<=0.0) {
       clambaking_random_clam_time(player);
-      if (player->open) player->open=0;
-      else player->open=1;
+      if (player->open) {
+        player->open=0;
+        bm_sound_pan(RID_sound_chopmiss,player->who?PLAYER_PAN:-PLAYER_PAN);
+      } else {
+        player->open=1;
+        bm_sound_pan(RID_sound_treadle,player->who?PLAYER_PAN:-PLAYER_PAN);
+      }
     }
   }
 }
@@ -192,9 +204,6 @@ static void _clambaking_update(struct battle *battle,double elapsed) {
       else battle->outcome=0;
     }
   }
-
-  //XXX
-  if (g_input[0]&EGG_BTN_AUX2) battle->outcome=1;
 }
 
 /* Render player.

@@ -295,9 +295,6 @@ static void _pairing_update(struct battle *battle,double elapsed) {
     else if (l->score<r->score) battle->outcome=-1;
     else battle->outcome=0;
   }
-
-  //XXX
-  if (g_input[0]&EGG_BTN_AUX2) battle->outcome=1;
 }
 
 /* Render bits.
