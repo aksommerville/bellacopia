@@ -1,7 +1,9 @@
 image image:meadow_sprites
 tile 0xd0 0
 type (u16:sprtype)battlepass
-groups (b32:sprgrp)visible,update,solid,grabbable,moveable
+# No moveable group: Otherwise you could just snowglobe him out of the way.
+# Or grabbable. You do have to fight him after hookshotting, but you could sneak past with just one loss then.
+groups (b32:sprgrp)visible,update,solid,grabbable,hookpull
 physics (b32:physics)solid,water,hole,grabbable,safe,vanishable
 monster (u16:battle)factoring (u8:radius)0x30 (u8:speed)0x40 (u16)436 (u16)0
 battlepass (u16:fld)invincibull (u16)208 (u16)208 (u16)0 (u16)0 -2 0
