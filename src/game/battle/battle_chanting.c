@@ -9,6 +9,7 @@
 
 struct battle_chanting {
   struct battle hdr;
+  int preoutcome; // -2,-1,0,1; same as outcome, but we set it and then wait for the line to complete.
   
   struct player {
     int who; // My index in this list.
@@ -107,15 +108,17 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   }
   
   player->candle=1.0;
-  player->meltrange=(1.0-player->skill)*0.150+player->skill*0.250;
-  player->melthi=(1.0-player->skill)*0.070+player->skill*0.100;
-  player->meltlo=(1.0-player->skill)*0.010+player->skill*0.020;
+  player->meltrange=(1.0-player->skill)*0.180+player->skill*0.220;
+  player->melthi=   (1.0-player->skill)*0.075+player->skill*0.090;
+  player->meltlo=   (1.0-player->skill)*0.017+player->skill*0.020;
   
   if (player->human=human) { // Human.
     player->blackout=1;
   } else { // CPU.
-    player->melthi*=0.900;
-    player->meltlo*=0.800;
+    if (battle->args.lctl||battle->args.rctl) {
+      player->melthi*=0.900;
+      player->meltlo*=0.800;
+    }
     player->cpuclock=1.0/BATTLE->ballrate;
     player->cpuerrhi=(1.0-player->skill)*0.170+player->skill*0.080;
     player->cpuerrlo=(1.0-player->skill)*0.090+player->skill*0.030;
@@ -145,6 +148,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
 static int _chanting_init(struct battle *battle) {
   battle_song(RID_song_chanting);
   BATTLE->ballrate=2.000;
+  BATTLE->preoutcome=-2;
   battle_normalize_bias(&BATTLE->playerv[0].skill,&BATTLE->playerv[1].skill,battle);
   player_init(battle,BATTLE->playerv+0,battle->args.lctl,battle->args.lface);
   player_init(battle,BATTLE->playerv+1,battle->args.rctl,battle->args.rface);
@@ -161,7 +165,6 @@ static void player_update_man(struct battle *battle,struct player *player,double
   } else {
     player->mouth=(input&EGG_BTN_SOUTH);
   }
-  //TODO
 }
 
 /* Update CPU player.
@@ -199,6 +202,11 @@ static void chanting_score_note(struct battle *battle,struct player *player) {
   double d=BATTLE->ballp;
   if (d>0.5) d=1.0-d;
   if (d<0.0) d=-d;
+  // I mostly hit between 0.050 and 0.100.
+  // Just glancing at the numbers, a 0xff CPU player actually looks a little worse than me.
+  // But me and CPU definitely play in the same league.
+  // It's not hard to imagine a human, maybe a musician with a low-latency gamepad, who can beat 0xff without a struggle.
+  // For me it's a struggle (and i've had lots of practice).
   if (d>player->meltrange) return;
   d/=player->meltrange;
   double melt=(1.0-d)*player->melthi+d*player->meltlo;
@@ -255,26 +263,38 @@ static void player_update_common(struct battle *battle,struct player *player,dou
   }
 }
 
+/* Ball has left the field and someone's candle is out. Wrap er up.
+ */
+ 
+static void chanting_finish(struct battle *battle) {
+  BATTLE->wordc=0;
+  BATTLE->wordc_past=0;
+  BATTLE->text="";
+  BATTLE->textc=0;
+  BATTLE->textw=0;
+  battle->outcome=BATTLE->preoutcome;
+}
+
 /* Update.
  */
  
 static void _chanting_update(struct battle *battle,double elapsed) {
   
-  BATTLE->ballp+=BATTLE->ballrate*elapsed;
-  if (BATTLE->ballp>=1.0) {
-    if (BATTLE->wordc_past>=BATTLE->wordc) {
-      if (battle->outcome>-2) {
-        BATTLE->wordc=0;
-        BATTLE->wordc_past=0;
-        BATTLE->text="";
-        BATTLE->textc=0;
-        BATTLE->textw=0;
+  /* Animate the ball, and reset or end game when it reaches the end.
+   */
+  if (battle->outcome==-2) {
+    BATTLE->ballp+=BATTLE->ballrate*elapsed;
+    if (BATTLE->ballp>=1.0) {
+      if (BATTLE->wordc_past>=BATTLE->wordc) {
+        if (BATTLE->preoutcome>-2) {
+          chanting_finish(battle);
+        } else {
+          chanting_next_psalm(battle);
+        }
       } else {
-        chanting_next_psalm(battle);
+        BATTLE->ballp-=1.0;
+        BATTLE->wordc_past++;
       }
-    } else {
-      BATTLE->ballp-=1.0;
-      BATTLE->wordc_past++;
     }
   }
   
@@ -286,16 +306,17 @@ static void _chanting_update(struct battle *battle,double elapsed) {
     player_update_common(battle,player,elapsed);
   }
   
-  /* Game is over when a candle burns out. Ties are possible.
+  /* Set (preoutcome) when a candle burns out.
+   * The outcome is fully determined at that point, but out of respect for the Lord we do finish the verse.
    */
-  if (battle->outcome==-2) {
+  if (BATTLE->preoutcome==-2) {
     struct player *l=BATTLE->playerv;
     struct player *r=l+1;
     int ldone=(l->candle<=0.0);
     int rdone=(r->candle<=0.0);
-    if (ldone&&rdone) battle->outcome=0;
-    else if (ldone) battle->outcome=1;
-    else if (rdone) battle->outcome=-1;
+    if (ldone&&rdone) BATTLE->preoutcome=0;
+    else if (ldone) BATTLE->preoutcome=1;
+    else if (rdone) BATTLE->preoutcome=-1;
   }
 }
 

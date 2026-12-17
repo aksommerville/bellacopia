@@ -131,10 +131,10 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - From now on it's the "Collecting Contest".
 - - Decline on the real prizes. It's already a challenge.
 - [x] broomrace: Adjust difficulty. I can't even come close at 0xff. ...now 0xff is possible with skill and good RNG. 0xc0 is perfectly winnable, but always hard.
-- [ ] calligraphy: Reduce time limit. No more than 30s, and what would 20 or 25 feel like?
-- [ ] ceilingtouching: Adjust difficulty. I can't win at 0xff.
+- [x] calligraphy: Reduce time limit. No more than 30s, and what would 20 or 25 feel like? ...20 is good.
+- [x] ceilingtouching: Adjust difficulty. I can't win at 0xff.
 - - Also, Would it make sense to terminate when a player reaches 50%?
-- [ ] chanting: I don't like how it stops mid-verse. Can we just hold at zero until the end of the current verse?
+- [x] chanting: I don't like how it stops mid-verse. Can we just hold at zero until the end of the current verse?
 - - Also tweak the difficulty; 0xff is not currently winnable.
 - [ ] cheesecutting: Winner should fart at the end.
 - [ ] cheesecutting: Adjust difficulty.

@@ -103,7 +103,7 @@ static int _calligraphy_init(struct battle *battle) {
   battle_normalize_bias(&l->skill,&r->skill,battle);
   player_init(battle,l,battle->args.lctl,battle->args.lface);
   player_init(battle,r,battle->args.rctl,battle->args.rface);
-  BATTLE->playtime=40.0; // This game takes a while. We suppress the universal timeout.
+  BATTLE->playtime=20.0; // This game takes a while. We suppress the universal timeout.
   
   /* We have seven images roughly arranged by difficulty.
    * In a balanced match, we could pick any, and both players get the same image. That's the usual one-player case.

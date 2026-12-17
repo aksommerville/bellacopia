@@ -65,15 +65,17 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->xform=EGG_XFORM_XREV;
   }
   
-  player->touchtime=0.500*(1.0-player->skill)+0.300*player->skill;
-  player->walkspeed=35.0*(1.0-player->skill)+55.0*player->skill;
+  player->touchtime=0.450*(1.0-player->skill)+0.300*player->skill;
+  player->walkspeed=40.0*(1.0-player->skill)+50.0*player->skill;
   player->radius=20;
   
   if (player->human=human) { // Human.
     player->blackout=1;
   } else { // CPU.
-    player->walkspeed*=0.800;
-    player->touchtime*=1.125;
+    if (battle->args.lctl||battle->args.rctl) { // CPU penalty, when the opponent is human.
+      player->walkspeed*=0.750;
+      player->touchtime*=1.125;
+    }
     player->fuzzlo= 5.000*(1.0-player->skill)+0.000*player->skill;
     player->fuzzhi=18.000*(1.0-player->skill)+4.000*player->skill;
   }
@@ -85,7 +87,8 @@ static void player_init(struct battle *battle,struct player *player,int human,in
         player->leg_tileid=0xe2;
       } break;
     case NS_face_dot: {
-        player->color=0x411775ff;
+        // Brighter color for Dot because the cave ceiling is dark. Note that this is not the Dot-on-black color from Rebounding; that one is too bright.
+        player->color=0x8648e3ff; // 0x411775ff;
         player->tileid=0x62;
         player->leg_tileid=0x82;
       } break;
@@ -101,10 +104,42 @@ static void player_init(struct battle *battle,struct player *player,int human,in
  */
  
 static int _ceilingtouching_init(struct battle *battle) {
-  battle_normalize_bias(&BATTLE->playerv[0].skill,&BATTLE->playerv[1].skill,battle);
-  player_init(battle,BATTLE->playerv+0,battle->args.lctl,battle->args.lface);
-  player_init(battle,BATTLE->playerv+1,battle->args.rctl,battle->args.rface);
+  struct player *l=BATTLE->playerv;
+  struct player *r=l+1;
+  
+  battle_normalize_bias(&l->skill,&r->skill,battle);
+  player_init(battle,l,battle->args.lctl,battle->args.lface);
+  player_init(battle,r,battle->args.rctl,battle->args.rface);
   BATTLE->playclock=15.0;
+  
+  /* Start players at a random position, with some minimum distance between them.
+   * Holy cow does this make a difference. Much more interesting game than starting in fixed places.
+   */
+  {
+    const double xlo=20.0;
+    const double xhi=FBW-20.0;
+    const double minspace=30.0;
+    double lx=(rand()&0xffff)/65535.0;
+    lx=xlo*(1.0-lx)+xhi*lx;
+    double rx=(rand()&0xffff)/65535.0;
+    rx=xlo*(1.0-rx)+xhi*rx;
+    if (lx>=rx) {
+      double tmp=lx;
+      lx=rx;
+      rx=tmp;
+    }
+    if (rx-lx<minspace) {
+      if (rx>xhi-minspace) lx-=minspace;
+      else if (lx<xlo+minspace) rx+=minspace;
+      else {
+        lx-=minspace*0.5;
+        rx+=minspace*0.5;
+      }
+    }
+    l->x=lx;
+    r->x=rx;
+  }
+  
   return 0;
 }
 
@@ -139,21 +174,13 @@ static int ceilingtouching_list_open_space(struct range *dst,int dsta,struct bat
   int dstc=0;
   int x=0;
   while ((x<FBW)&&(dstc<dsta)) {
-    #if 0 /* XXX Infinite Repainting */
-    if (BATTLE->ownership[x]==who) {
-    #else /* XXX Paint Once */
     if (BATTLE->ownership[x]) {
-    #endif
       x++;
       continue;
     }
     dst[dstc].x=x++;
     dst[dstc].w=1;
-    #if 0 /* XXX Infinite Repainting */
-    while ((x<FBW)&&(BATTLE->ownership[x]!=who)) { x++; dst[dstc].w++; }
-    #else /* XXX Paint Once */
     while ((x<FBW)&&!BATTLE->ownership[x]) { x++; dst[dstc].w++; }
-    #endif
     dstc++;
   }
   return dstc;
@@ -273,28 +300,8 @@ static void player_touch(struct battle *battle,struct player *player) {
     w=FBW-x;
   }
   
-  #if 0 /* XXX: Infinite repainting. This was my first idea. Not sure I like it. */
-  /* If that range is empty or all owned by me, sound a rejection and abort.
-   */
-  int me=player->who+1;
-  int allme=1;
-  int i=w; while (i-->0) {
-    if (BATTLE->ownership[x+i]!=me) {
-      allme=0;
-      break;
-    }
-  }
-  if (allme) {
-    bm_sound_pan(RID_sound_reject,player->who?PLAYER_PAN:-PLAYER_PAN);
-    return;
-  }
-  
-  /* Make it mine.
-   */
-  bm_sound_pan(RID_sound_collect,player->who?PLAYER_PAN:-PLAYER_PAN);
-  memset(BATTLE->ownership+x,me,w);
-  #else /* XXX: New approach: Each cell can only get touched once, first toucher wins. */
-  /* If there are no zeroes in this range, or the range is empty, reject.
+  /* Each cell can only get touched once, first toucher wins.
+   * If there are no zeroes in this range, or the range is empty, reject.
    */
   int alltouched=1;
   int i=w; while (i-->0) {
@@ -315,7 +322,6 @@ static void player_touch(struct battle *battle,struct player *player) {
   for (i=w;i-->0;dst++) {
     if (!*dst) *dst=player->who+1;
   }
-  #endif
   
   /* And finally recalculate scores from scratch.
    * Score is just the sum of touch widths.
@@ -367,6 +373,22 @@ static void player_update_common(struct battle *battle,struct player *player,dou
   }
 }
 
+/* Should we terminate? Call only if outcome==-2.
+ */
+ 
+static int ceilingtouching_ready_to_finish(struct battle *battle,double elapsed) {
+  BATTLE->playclock-=elapsed;
+  if (BATTLE->playclock<=0.0) return 1;
+  struct player *l=BATTLE->playerv;
+  struct player *r=l+1;
+  int sum=l->score+r->score;
+  if (sum>=FBW) return 1; // Entire ceiling is touched.
+  const int half=FBW>>1; // Did somebody reach 50%?
+  if (l->score>half) return 1;
+  if (r->score>half) return 1;
+  return 0;
+}
+
 /* Update.
  */
  
@@ -400,7 +422,7 @@ static void _ceilingtouching_update(struct battle *battle,double elapsed) {
   
   /* Game ends when time runs out or every pixel of the ceiling is touched.
    */
-  if ((battle->outcome==-2)&&(((BATTLE->playclock-=elapsed)<=0.0)||(l->score+r->score>=FBW))) {
+  if ((battle->outcome==-2)&&ceilingtouching_ready_to_finish(battle,elapsed)) {
     if (l->score>r->score) battle->outcome=1;
     else if (l->score<r->score) battle->outcome=-1;
     else battle->outcome=0;
