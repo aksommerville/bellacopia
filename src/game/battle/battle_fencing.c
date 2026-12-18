@@ -44,8 +44,8 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   }
   if (player->human=human) { // Human.
   } else { // CPU.
-    player->cpuhi=player->skill*0.150+(1.0-player->skill)*0.500;
-    player->cpulo=player->cpuhi*0.500;
+    player->cpuhi=player->skill*0.300+(1.0-player->skill)*0.500;
+    player->cpulo=player->cpuhi*0.700;
   }
   switch (face) {
     case NS_face_monster: {
@@ -58,7 +58,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
         player->tileid=0x99;
       } break;
   }
-  player->worktime=0.200*player->skill+0.500*(1.0-player->skill);
+  player->worktime=0.250*player->skill+0.350*(1.0-player->skill);
   player->plankc=3; // Start with the player visible, but don't let there be empty rails behind her.
 }
 
@@ -106,13 +106,6 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
   }
 }
 
-/* Update all players, after specific controller.
- */
- 
-static void player_update_common(struct battle *battle,struct player *player,double elapsed) {
-  //TODO
-}
-
 /* Update.
  */
  
@@ -124,7 +117,6 @@ static void _fencing_update(struct battle *battle,double elapsed) {
   for (;i-->0;player++) {
     if (player->human) player_update_man(battle,player,elapsed,g_input[player->human],g_pvinput[player->human]);
     else player_update_cpu(battle,player,elapsed);
-    player_update_common(battle,player,elapsed);
   }
   
   struct player *l=BATTLE->playerv;

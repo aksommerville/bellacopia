@@ -125,11 +125,11 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 
 - Battle repairs.
 - [x] erudition: Adjust difficulty. High end is too hot.
-- [ ] fanning: Sound effects.
+- [x] fanning: Sound effects.
 - - Also adjust difficulty; I can't win at 0xff.
-- [ ] fencing: Adjust difficulty, bring down the high end.
-- [ ] fire: Sound effects.
-- [ ] fire: Adjust difficulty. High end is just a bit hot.
+- [x] fencing: Adjust difficulty, bring down the high end.
+- [x] fire: Sound effects.
+- [x] fire: Adjust difficulty. High end is just a bit hot. ...still hot but now I can win it often as not.
 - [ ] flapjack: Color the score counters like their flapjack.
 - [ ] flapjack: Is it my imagination, or is the game actually harder at easy bias? Tried as the first step in a progressive run and lost twice in a row.
 - [ ] flipping: Adjust difficulty. Currently not possible at 0xff.

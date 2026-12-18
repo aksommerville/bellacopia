@@ -62,9 +62,12 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   player->heatmax=8.0*(1.0-player->skill)+4.0*player->skill;
   if (player->human=human) { // Human.
   } else { // CPU.
+    if (battle->args.lctl||battle->args.rctl) {
+      player->speed*=0.800;
+    }
     player->cputurnclock=0.700; // Wait a sec before the first stroke. The initial delta is zero.
     // At speed==5, a turn rate of 200 ms or lower should yield perfect play. (allowing for some rounding and frame-rate fuzz).
-    player->cputurnrate=0.280*(1.0-player->skill)+0.200*player->skill;
+    player->cputurnrate=0.260*(1.0-player->skill)+0.235*player->skill;
   }
   switch (face) {
     case NS_face_monster: {
@@ -122,10 +125,17 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
 static void player_update_common(struct battle *battle,struct player *player,double elapsed) {
 
   // If (input) disagrees with (drub), update (drub).
+  int soundid=0;
   if ((player->input<0)&&(player->drub>=0.0)) {
     player->drub=-player->speed;
+    soundid=RID_sound_rubstick1;
   } else if ((player->input>0)&&(player->drub<=0.0)) {
     player->drub=player->speed;
+    soundid=RID_sound_rubstick2;
+  }
+  
+  if (soundid) {
+    bm_sound_pan(soundid,player->who?PLAYER_PAN:-PLAYER_PAN);
   }
   
   // Advance rub, and zero the delta when we hit an edge.
@@ -191,6 +201,10 @@ static void _fire_update(struct battle *battle,double elapsed) {
       // Ties just aren't going to happen, but they are technically possible. Dunno about the color, whatever, say red.
       BATTLE->burning=1;
       BATTLE->burncolor=0xff0000ff;
+    }
+    if (battle->outcome>-2) {
+      // Fire sound in the middle, doesn't matter who lit it.
+      bm_sound_pan(RID_sound_pepper,0.0);
     }
   }
 }

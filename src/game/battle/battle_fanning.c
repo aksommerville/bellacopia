@@ -27,6 +27,7 @@ struct battle_fanning {
     double fanlo,fanhi; // Hz, efficacy of fan per proximity.
     double score; // 0..1
     double cpuclock;
+    double soundclock;
   } playerv[2];
   
   /* The Princess uses struct player because I expect some overlap between players and her.
@@ -78,10 +79,10 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->x=FBW-player->x;
   }
   
-  player->walkspeed=70.0*(1.0-player->skill)+150.0*player->skill;
-  player->range=16.0*(1.0-player->skill)+32.0*player->skill;
+  player->walkspeed=100.0*(1.0-player->skill)+130.0*player->skill;
+  player->range=20.0*(1.0-player->skill)+28.0*player->skill;
   player->range2=player->range*player->range;
-  player->fanhi=0.200*(1.0-player->skill)+0.400*player->skill;
+  player->fanhi=0.200*(1.0-player->skill)+0.300*player->skill;
   player->fanlo=player->fanhi*0.333;
   
   if (player->human=human) { // Human.
@@ -90,8 +91,8 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->cpuclock=0.500;
     // Artificial CPU penalty, because when balanced they are way too good at this.
     if (battle->args.lctl||battle->args.rctl) {
-      player->walkspeed*=0.800;
-      player->fanhi*=0.700;
+      player->walkspeed*=0.750;
+      player->fanhi*=0.500;
       player->fanlo=player->fanhi*0.333;
     }
   }
@@ -214,28 +215,30 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
 }
 
 /* Increase player's score if Princess is in whiff range.
+ * Returns nonzero if in range.
  */
  
-static void player_check_whiff(struct battle *battle,struct player *player,double elapsed) {
+static int player_check_whiff(struct battle *battle,struct player *player,double elapsed) {
   struct player *prn=&BATTLE->princess;
   double targetx=player->x;
   double targety=player->y;
   if (player->xform) {
-    if (prn->x>=player->x) return;
+    if (prn->x>=player->x) return 0;
     targetx-=16.0;
   } else {
-    if (prn->x<=player->x) return;
+    if (prn->x<=player->x) return 0;
     targetx+=16.0;
   }
   double dx=prn->x-targetx;
   double dy=prn->y-targety;
   double d2=dx*dx+dy*dy;
-  if (d2>=player->range2) return;
+  if (d2>=player->range2) return 0;
   double dist=sqrt(d2);
   double n=1.0-dist/player->range;
   double rate=player->fanlo*(1.0-n)+player->fanhi*n;
   player->score+=rate*elapsed;
   if (player->score>1.0) player->score=1.0;
+  return 1;
 }
 
 /* Update all players, after specific controller.
@@ -257,6 +260,7 @@ static void player_update_common(struct battle *battle,struct player *player,dou
     player->animclock=0.0;
     player->animframe=0;
     player->whifft=0.0;
+    player->soundclock=0.0;
   }
   
   /* When fanning, animate and check the princess.
@@ -268,7 +272,14 @@ static void player_update_common(struct battle *battle,struct player *player,dou
       player->animclock+=0.250;
       if (++(player->animframe)>=2) player->animframe=0;
     }
-    player_check_whiff(battle,player,elapsed);
+    int soundid=RID_sound_fanbad;
+    if (player_check_whiff(battle,player,elapsed)) {
+      soundid=RID_sound_fangood;
+    }
+    if ((player->soundclock-=elapsed)<=0.0) {
+      player->soundclock+=0.200;
+      bm_sound_pan(soundid,player->who?PLAYER_PAN:-PLAYER_PAN);
+    }
     return;
   }
   
@@ -279,8 +290,6 @@ static void player_update_common(struct battle *battle,struct player *player,dou
     player->y+=player->walkspeed*elapsed*player->indy;
     if (player->x<0.0) player->x=0.0; else if (player->x>FBW) player->x=FBW;
     if (player->y<0.0) player->y=0.0; else if (player->y>FBH) player->y=FBH;
-    if (player->indx<0) player->xform=EGG_XFORM_XREV;
-    else if (player->indx>0) player->xform=0;
     if ((player->animclock-=elapsed)<=0.0) {
       player->animclock+=0.125;
       if (++(player->animframe)>=4) player->animframe=0;
@@ -289,6 +298,13 @@ static void player_update_common(struct battle *battle,struct player *player,dou
     player->animclock=0.0;
     player->animframe=0;
   }
+  
+  /* Always* face the princess.
+   * [*] Outside some tasteful anti-jitter margin.
+   */
+  double dx=BATTLE->princess.x-player->x;
+  if (dx<-0.5) player->xform=EGG_XFORM_XREV;
+  else if (dx>0.5) player->xform=0;
 }
 
 /* Update princess.

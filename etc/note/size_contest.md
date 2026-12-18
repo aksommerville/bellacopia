@@ -38,6 +38,9 @@ Source for everything before Secret of the Octopotamus has been lost. I doubt th
 -  22247 Campaign Trail of the Mummy.
 -  21584 Sitter 2009.
 -  20009 Ivan Denisovich. No idea why this ended up so big.
+-  11721 Dead Weight. (skipped a few here; Dead Weight was the largest Egg game before Bellacopia).
+
+All Egg games thru Kidnapped are 100977 lines; Bellacopia is already larger than that.
 
 ## Graphics size
 
