@@ -124,7 +124,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Lots of monsters everywhere, and we can put really hard ones down here.
 
 - Battle repairs.
-- [ ] erudition: Adjust difficulty. High end is too hot.
+- [x] erudition: Adjust difficulty. High end is too hot.
 - [ ] fanning: Sound effects.
 - - Also adjust difficulty; I can't win at 0xff.
 - [ ] fencing: Adjust difficulty, bring down the high end.

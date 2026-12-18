@@ -14,8 +14,8 @@
 // 0x80 is easy but you do have to keep up.
 #define INITIAL_HOLD_SLOW 1.0
 #define INITIAL_HOLD_FAST 0.5
-#define HOLD_SLOW 0.500
-#define HOLD_FAST 0.100
+#define HOLD_SLOW 0.450
+#define HOLD_FAST 0.150
 
 struct battle_erudition {
   struct battle hdr;
