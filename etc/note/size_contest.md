@@ -16,8 +16,8 @@ If it's over 3376623, it will be larger than all previous Egg games combined (th
 Using the same standard as my [journal](https://github.com/aksommerville/journal/games/README.md) repo, ie the ROM size for Bellacopia.
 
 - 4816896 Sitter 2009. Bloated due to storing graphics in individual files, PCM sound effects, and unwise formats for song and map.
-- 3563520 Bandit. Bloated due to uncompressed graphics, and surely lots of other poor design choices.
-- 3051520 Master Zen. ''
+- 3527456 Bandit. Bloated due to uncompressed graphics, and surely lots of other poor design choices.
+- 2920711 Master Zen. ''
 - 2448768 Campaign Trail of the Mummy. Lots of high-resolution graphics. Not super wasteful tho.
 - 2317849 <<< Bellacopia Maleficia.
 - 1767825 Just Below the Surface, Deluxe CD-ROM Edition.
@@ -44,13 +44,16 @@ All Egg games thru Kidnapped are 100977 lines; Bellacopia is already larger than
 
 ## Graphics size
 
-SUMMARY: Already first, by far.
+Way largest of recent games.
+But Master Zen is a million pixels bigger, and I doubt we'll surpass it. It has lots of full-screen splashes for dialogue and cutscenes.
 
 Combined pixel count of all images shipped with the game.
 `egglist list -fsize DIRECTORY` if they're stored loose.
-Bandit and Master Zen are unknown; got to figure out how to decode their graphics. I bet they're both over a million.
+For Zen and Bandit, these counts are after `unmac applymasks`.
 
+- 6943242 Master Zen.
 - 5926764 <<< Bellacopia Maleficia.
+- 5299714 Bandit.
 - 2412544 Campaign Trail of the Mummy.
 - 1787678 Spelling Bee.
 - 1594368 Full Moon.
@@ -71,14 +74,14 @@ Bandit, Sitter 2009, and Plunder Squad all have substantial music, but all in tr
 
 ## World size in screenfuls
 
-SUMMARY: Already first, by far.
-
-Bandit and Zen are not measured, would need some figuring out.
+SUMMARY: Already first, by far. Whether you measure by screens or cells, it's way ahead.
 
 - 356 (85440m) <<< Bellacopia Maleficia (map count).
 - 240 (57600m) Campaign Trail of the Mummy. Doesn't have a fixed screensize, count is based on a made-up 20x12m screen.
 - 205          Plunder Squad (blueprint count).
-- 150          Full Moon (map count).
+- 184 (16744m) Zen. Tiny 13x7 screens.
+- 150 (36000m) Full Moon.
+- 150 (17550m) Bandit.
 -  96  (4096m) All Fifty Two (inflated by extra-tiny screen).
 -  78 (20885m) Sitter 2009. Assuming a 266-meter screen, because that's the most common map size.
 -  50 (11208m) Spelling Bee.
