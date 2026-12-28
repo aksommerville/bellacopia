@@ -34,6 +34,7 @@ struct battle_jeter {
     int distance; // mm, can be negative, starts tabulating when (heft) and final when (landed).
     double xscroll; // Only in play after a negative throw.
     double heavelo,heavehi; // CPU player decides at init at what phase it will throw. Between -pi and -pi/2, to throw the right way.
+    double penalty;
   } playerv[2];
 };
 
@@ -54,6 +55,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   } else { // Right, ie bottom.
     player->who=1;
   }
+  player->penalty=1.0;
   if (player->human=human) { // Human.
   } else { // CPU.
     double target=M_PI*-0.750;
@@ -63,6 +65,9 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     miss*=M_PI*0.125;
     player->heavelo=target+miss-0.080;
     player->heavehi=target+miss+0.080;
+    if (battle->args.lctl||battle->args.rctl) {
+      player->penalty=0.700*(1.0-player->skill)+0.900*player->skill;
+    }
   }
   switch (player->face=face) {
     case NS_face_monster: {
@@ -175,7 +180,8 @@ static void player_update_common(struct battle *battle,struct player *player,dou
       player->baldx=cost;
       player->baldy=sint;
     }
-    double bvmax=180.0*player->skill+120.0*(1.0-player->skill);
+    double bvmax=160.0*player->skill+140.0*(1.0-player->skill);
+    bvmax*=player->penalty;
     double bvmin=bvmax*0.250;
     double balvel=bvmin*(1.0-player->swingmag)+bvmax*player->swingmag;
     player->baldx*=balvel;

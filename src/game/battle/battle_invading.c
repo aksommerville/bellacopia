@@ -33,7 +33,7 @@ struct battle_invading {
    * It just doesn't make sense for both players to have one of these lists.
    */
   struct hordelet {
-    int alive;
+    int alive; // 0,1,2 = dead,naked,shielded
     double animclock;
     int animframe;
   } hordeletv[HORDE_SIZE];
@@ -96,7 +96,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   }
   
   player->dmovespeed=100.0*(1.0-player->skill)+150.0*player->skill;
-  player->hmovespeed=70.0*(1.0-player->skill)+120.0*player->skill;
+  player->hmovespeed=90.0*(1.0-player->skill)+120.0*player->skill;
   player->advancespeed=40.0*(1.0-player->skill)+50.0*player->skill;
   player->advancetime=0.500;
   player->arrowspeed=250.0;
@@ -131,12 +131,12 @@ static int _invading_init(struct battle *battle) {
   player_init(battle,BATTLE->playerv+1,battle->args.rctl,battle->args.rface);
   BATTLE->coinclock=2.0;
   
-  /* The horde starts off entirely alive, and at random phase in animation.
+  /* The horde starts off entirely alive, shielded, and at random phase in animation.
    */
   struct hordelet *hordelet=BATTLE->hordeletv;
   int i=HORDE_SIZE;
   for (;i-->0;hordelet++) {
-    hordelet->alive=1;
+    hordelet->alive=2;
     hordelet->animclock=((rand()&0xffff)*0.250)/65535.0;
     hordelet->animframe=(rand()&3);
   }
@@ -371,7 +371,14 @@ static int invading_check_injury(struct battle *battle,struct arrow *arrow) {
   if ((dx<-4)||(dx>4)) return 0;
   if ((dy<-6)||(dy>6)) return 0;
   
-  // OK, kill him!
+  // If he had a shield, lose it and get out.
+  if (hordelet->alive>=2) {
+    hordelet->alive=1;
+    bm_sound_pan(RID_sound_ouch,0.0);
+    return 1;
+  }
+  
+  // Kill the invader!
   hordelet->alive=0;
   bm_sound_pan(RID_sound_ouch,0.0);
   
@@ -545,6 +552,7 @@ static void invading_render_horde(struct battle *battle,struct player *player) {
         case 3: tileid+=4; break;
       }
       graf_tile(g_graf,x,y,tileid,0);
+      if (hordelet->alive>=2) graf_tile(g_graf,x,y,0x5f,0);
     }
   }
 }

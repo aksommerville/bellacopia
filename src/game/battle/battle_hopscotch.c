@@ -79,12 +79,12 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   player->startclock=0.250+((rand()&0xffff)*0.250)/65535.0;
   player->pvinput=0xffff; // blackout
   player->quality_limit=0.180*(1.0-player->skill)+0.200*player->skill;
-  player->ratehi=1.500*(1.0-player->skill)+2.000*player->skill;
+  player->ratehi=1.700*(1.0-player->skill)+2.000*player->skill;
   player->ratelo=player->ratehi*0.5;
   
   if (player->human=human) { // Human.
   } else { // CPU.
-    player->cpuwaithi=0.300*(1.0-player->skill)+0.150*player->skill;
+    player->cpuwaithi=0.300*(1.0-player->skill)+0.200*player->skill;
     if ((player->cpuwaitlo=player->cpuwaithi-0.200)<0.0) player->cpuwaitlo=0.0;
   }
   switch (face) {
@@ -417,6 +417,37 @@ static void _hopscotch_update(struct battle *battle,double elapsed) {
  
 static void player_render(struct battle *battle,struct player *player) {
   const int ht=NS_sys_tilesize>>1;
+
+  if (!player->hopping&&!player->finished&&(player->startclock<=0.0)) {
+    if ((player->position>0)&&(player->position<=SQUAREC)) {
+      if (player->position==5) {
+        int x0=player->xv[3]-ht;
+        int y0=player->ybase+8-ht-NS_sys_tilesize;
+        int x1=x0+NS_sys_tilesize;
+        int y1=y0+NS_sys_tilesize;
+        int y2=y1+NS_sys_tilesize;
+        int y3=y2+NS_sys_tilesize;
+        graf_tile(g_graf,x0,y0,0xcc,0);
+        graf_tile(g_graf,x1,y0,0xcd,0);
+        graf_tile(g_graf,x0,y1,0xdc,0);
+        graf_tile(g_graf,x1,y1,0xdd,0);
+        graf_tile(g_graf,x0,y2,0xcc,0);
+        graf_tile(g_graf,x1,y2,0xcd,0);
+        graf_tile(g_graf,x0,y3,0xdc,0);
+        graf_tile(g_graf,x1,y3,0xdd,0);
+      } else {
+        int x0=player->xv[player->position-1]-ht;
+        int y0=player->ybase+8-ht;
+        int x1=x0+NS_sys_tilesize;
+        int y1=y0+NS_sys_tilesize;
+        graf_tile(g_graf,x0,y0,0xcc,0);
+        graf_tile(g_graf,x1,y0,0xcd,0);
+        graf_tile(g_graf,x0,y1,0xdc,0);
+        graf_tile(g_graf,x1,y1,0xdd,0);
+      }
+    }
+  }
+
   int x=(int)player->x;
   int y=(int)player->y;
   uint8_t tileid=player->tileid;

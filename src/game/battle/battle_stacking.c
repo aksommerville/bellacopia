@@ -444,7 +444,7 @@ static void _stacking_render(struct battle *battle) {
   for (;i-->0;cake++) {
     uint8_t tileid=0xfd;
     if (cake->landed) tileid=0xb6;
-    graf_tile(g_graf,(int)cake->x,(int)cake->y,tileid,0);
+    graf_fancy(g_graf,(int)cake->x,(int)cake->y,tileid,0,0,NS_sys_tilesize,0,0x856a49ff);
   }
   
   player_render(battle,BATTLE->playerv+0);

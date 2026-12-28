@@ -136,9 +136,9 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [x] flying: Adjust difficulty. Less speed variation; at 0xff I don't think it's winnable.
 - [x] gobbling: Adjust difficulty. Tone down the variance a little, it's still too hard at 0xff.
 - [x] homerunderby: Adjust difficulty. Aim for 3 HR but only half a bat, at 0xff.
-- [ ] hopscotch: Some visual indication when a cell becomes ready. And I think even with that, we need to nerf the high end a little.
-- [ ] invading: It still feels heavily biased toward the defender.
-- [ ] jeter: Adjust difficulty, I don't think 0xff is winnable.
+- [x] hopscotch: Some visual indication when a cell becomes ready. And I think even with that, we need to nerf the high end a little.
+- [x] invading: It still feels heavily biased toward the defender.
+- [x] jeter: Adjust difficulty, I don't think 0xff is winnable.
 - [ ] jewelry: Adjust difficulty, I don't think 0xff is winnable.
 - [ ] karatechop: Adjust difficulty. 0xff doesn't seem winnable.
 - [ ] lawnmowing: Adjust difficulty. Turn down the high end a little.
