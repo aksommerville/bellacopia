@@ -33,6 +33,7 @@ struct battle_homerunderby {
     double swingy; // CPU swings when ball crosses this threshold.
     double error; // Maximum CPU misjudgement of ball's position, in pixels.
     double batw,batw_visible;
+    double tiepenalty; // Multiplied by the hit's quality, to create a CPU penalty.
   } playerv[2];
   
   struct player *batter; // One of (playerv) or null.
@@ -69,9 +70,11 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   } else { // Right.
     player->who=1;
   }
+  player->tiepenalty=1.0;
   if (player->human=human) { // Human.
   } else { // CPU.
-    player->error=(1.0-player->skill)*30.0;
+    player->error=(1.0-player->skill)*25.0+player->skill*5.0;
+    if (battle->args.lctl||battle->args.rctl) player->tiepenalty=0.666; // CPU tends to lose ties against a human.
   }
   switch (face) {
     case NS_face_monster: {
@@ -168,6 +171,7 @@ static void homerunderby_homerun(struct battle *battle) {
   double quality=((BATTLE->ballx/FBW)-0.5)*2.0;
   if (quality<0.0) quality=-quality;
   quality=1.0-quality;
+  if (BATTLE->batter) quality*=BATTLE->batter->tiepenalty;
   if (quality<0.0) quality=0.0; else if (quality>1.0) quality=1.0;
   homerunderby_score(battle,1,quality);
   homerunderby_begin_pitch(battle);

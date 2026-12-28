@@ -79,8 +79,8 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->finy=SCENEH*0.666;
   }
   player->flaptime=0.300*(1.0-player->skill)+0.200*player->skill;
-  player->flapforce=100.0*(1.0-player->skill)+70.0*player->skill;
-  player->flapxforce=70.0*(1.0-player->skill)+110.0*player->skill;
+  player->flapforce=90.0*(1.0-player->skill)+80.0*player->skill;
+  player->flapxforce=80.0*(1.0-player->skill)+100.0*player->skill;
   player->dxlimit=200.0*(1.0-player->skill)+250.0*player->skill;
   player->xdecel=80.0*(1.0-player->skill)+100.0*player->skill;
   player->hurtdy=50.0*(1.0-player->skill)+40.0*player->skill;
@@ -502,7 +502,6 @@ static void player_render(struct battle *battle,struct player *player,int fully)
  */
  
 static void _flying_render(struct battle *battle) {
-
   // Draw both scenes first, then paint over the letterbox regions. Allows player scenes to overflow a little if they need to.
   int topy=(FBH>>2)-(SCENEH>>1);
   int btmy=((FBH*3)>>2)-(SCENEH>>1);
@@ -511,8 +510,6 @@ static void _flying_render(struct battle *battle) {
   graf_fill_rect(g_graf,0,0,FBW,topy,0x000000ff);
   graf_fill_rect(g_graf,0,topy+SCENEH,FBW,btmy-SCENEH-topy,0x000000ff);
   graf_fill_rect(g_graf,0,btmy+SCENEH,FBW,FBH-SCENEH-topy,0x000000ff);
-  
-  //TODO scoreboard, clock, scroll indicators...
 }
 
 /* Type definition.

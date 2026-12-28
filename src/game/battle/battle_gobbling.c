@@ -9,9 +9,9 @@
 #define PULL_LIMIT (TABLEW-15)
 #define VISIBLE_PULL_LIMIT (TABLEW-24)
 #define ENTREE_LIMIT 5
-#define PULL_RATE_SLOW (1.0/40.0)
-#define PULL_RATE_FAST (1.0/80.0)
-#define CPU_PENALTY 1.400 /* Give humans an edge against CPU players. */
+#define PULL_RATE_SLOW (1.0/45.0)
+#define PULL_RATE_FAST (1.0/75.0)
+#define CPU_PENALTY 1.600 /* Give humans an edge against CPU players. */
 #define GOBBLE_TIME 1.000
 #define GOBBLE_DISTANCE 20
 

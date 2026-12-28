@@ -9,6 +9,8 @@
 
 struct battle_flipping {
   struct battle hdr;
+  double catchupclock; // After the first player completes, the other has so long to complete before forfeiting.
+  int forceterm; // Nonzero after (catchupclock) expires; no more bouncing.
   
   struct player {
     int who; // My index in this list.
@@ -34,9 +36,17 @@ struct battle_flipping {
     double bouncelo,bouncehi; // Multipliers.
     double tipt; // Positive radians.
     double cputhresh;
+    double winrange; // 0..pi; must be so close to upright after a flip, to win.
+    double loserange; // 0..pi; if *outside* this range on landing, it's a fault.
+    double interactrange; // s
     
     int cpuwait; // Nonzero when seated, when seated turns off, examine velocity and decide whether to go for it.
     int cputurn; // -1,0,1: The decision.
+    double cputarget;
+    
+    double landingq; // 0..1, straightness of final landing.
+    double interacttime; // Total time spent turning.
+    double landingq_display;
     
   } playerv[2];
 };
@@ -63,12 +73,18 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   }
   player->y=YBASE-25.0;
   
-  player->turnspeed=4.000*(1.0-player->skill)+7.000*player->skill; // rad/sec. 5 feels good.
+  player->turnspeed=5.000*(1.0-player->skill)+7.000*player->skill; // rad/sec. 5 feels good.
   player->gravity=300.0; // px/sec**2
   player->termvel=200.0; // px/sec
-  player->bouncelo=0.700*(1.0-player->skill)+0.900*player->skill;
-  player->bouncehi=1.100*(1.0-player->skill)+1.250*player->skill;
+  player->bouncelo=0.800*(1.0-player->skill)+0.900*player->skill;
+  player->bouncehi=1.200*(1.0-player->skill)+1.250*player->skill;
   player->tipt=M_PI*0.250;
+  // (winrange,loserange,interactrange) are candidates for skill scaling, but I'm not sure we need to.
+  player->winrange= 0.100*(1.0-player->skill)+0.100*player->skill;
+  player->loserange=0.100*(1.0-player->skill)+0.100*player->skill;
+  player->winrange*=M_PI;
+  player->loserange*=M_PI;
+  player->interactrange=2.000*(1.0-player->skill)+2.000*player->skill;
   
   if (player->human=human) { // Human.
   } else { // CPU.
@@ -127,13 +143,15 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
     return;
   }
 
-  /* If we've decided to turn, do it until we cross 2 pi or -2 pi.
+  /* If we've decided to turn, do it until we cross the target.
    */
   if (player->cputurn<0) {
-    player->indt=(player->t>M_PI*-2.0)?-1:0;
+    if (player->t<=player->cputarget) player->indt=0;
+    else player->indt=-1;
     return;
   } else if (player->cputurn>0) {
-    player->indt=(player->t<M_PI*2.0)?1:0;
+    if (player->t>=player->cputarget) player->indt=0;
+    else player->indt=1;
     return;
   }
   
@@ -144,22 +162,38 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
     player->cpuwait=0;
     if (player->dy<player->cputhresh) {
       player->cputurn=(rand()&1)?-1:1;
+      double error=0.100+(1.0-player->skill)*0.300; // radians
+      error+=((rand()&0xffff)*0.040)/65535.0-0.020; // Some random fuzz.
+      player->cputarget=player->cputurn*M_PI*2.0;
+      if (rand()&1) player->cputarget+=error;
+      else player->cputarget-=error;
     }
   }
 }
 
-/* Negative if fatal, positive if victory.
+/* Negative if fatal, positive if victory, zero to continue bouncing.
+ * If >0, it's the quality of landing in 0..1.
  */
  
-static int flipping_assess_attack_angle(struct battle *battle,struct player *player,double t) {
+static double flipping_assess_attack_angle(struct battle *battle,struct player *player,double t) {
   int flipped=0;
   if (t>M_PI*1.800) flipped=1;
   else if (t<M_PI*-1.800) flipped=1;
   while (t<-M_PI) t+=M_PI*2.0;
   while (t>M_PI) t-=M_PI*2.0;
-  if (flipped&&(t>-0.100*M_PI)&&(t<0.100*M_PI)) return 1;
-  // We have the option of returning -1 to fail. I'm not sure we want that.
-  return 0;
+  if (flipped) {
+    if ((t>-player->winrange)&&(t<player->winrange)) {
+      double q=t/player->winrange;
+      if (q<0.0) q=-q;
+      q=1.0-q;
+      if (q<0.001) q=0.001;
+      else if (q>1.0) q=1.0;
+      return q;
+    }
+  }
+  if (BATTLE->forceterm) return -1.0;
+  if ((t<-player->loserange)||(t>player->loserange)) return -1.0;
+  return 0.0;
 }
 
 /* Update all players, after specific controller.
@@ -168,18 +202,18 @@ static int flipping_assess_attack_angle(struct battle *battle,struct player *pla
 static void player_update_common(struct battle *battle,struct player *player,double elapsed) {
 
   /* Once faulted or flipped, we're done.
+   * Just advance landingq_display toward landingq.
    */
-  if (player->done) return;
+  if (player->done) {
+    if ((player->landingq_display+=1.000*elapsed)>=player->landingq) {
+      player->landingq_display=player->landingq;
+    }
+    return;
+  }
   
   /* If seated, touching the dpad causes a fault, and we tick a timer or something to the next bounce.
    */
   if (player->seated) {
-    /* Failing due to misplaced rotation is pretty harsh. I think nix this.
-    if (player->indt) {
-      player->done=-1;
-      return;
-    }
-    /**/
     player->seatp+=elapsed*3.000;
     if (player->seatp>=1.0) { // Bounce complete. (dy) was already updated at the start, so just release (seated) and carry on.
       player->seated=0;
@@ -191,6 +225,7 @@ static void player_update_common(struct battle *battle,struct player *player,dou
   /* Turn?
    */
   if (player->indt) {
+    player->interacttime+=elapsed;
     player->t+=player->turnspeed*player->indt*elapsed;
     // Do not wrap! When she lands, we're going to check like ">pi*2" for a full turn.
   }
@@ -207,11 +242,21 @@ static void player_update_common(struct battle *battle,struct player *player,dou
       player->y=YBASE;
       return;
     }
-    int assess=flipping_assess_attack_angle(battle,player,player->t);
-    if (assess) { // Negative for a fault, positive to win.
-      player->done=assess;
+    double assess=flipping_assess_attack_angle(battle,player,player->t);
+    if (assess<0.0) { // Fault!
+      bm_sound_pan(RID_sound_ouch,player->who?PLAYER_PAN:-PLAYER_PAN);
+      player->done=-1;
       player->t=0.0;
       player->y=YBASE;
+      return;
+    }
+    if (assess>0.0) { // Win!
+      bm_sound_pan(RID_sound_collect,player->who?PLAYER_PAN:-PLAYER_PAN);
+      player->landingq=assess;
+      player->done=1;
+      player->t=0.0;
+      player->y=YBASE;
+      BATTLE->catchupclock=10.000;
       return;
     }
     while (player->t<-M_PI) player->t+=M_PI*2.0;
@@ -235,14 +280,28 @@ static void player_update_common(struct battle *battle,struct player *player,dou
   }
 }
 
+/* Compute one player's score.
+ */
+ 
+static double flipping_compute_score(struct battle *battle,struct player *player) {
+  if (player->done<=0) return -1.0; // Losing is just losing. And so is errors that reach us when incomplete.
+  double score=player->landingq;
+  // Was planning to adjust per (interacttime) but now I don't think we need to.
+  return score;
+}
+
 /* Update.
  */
  
- static int slomo=0;
- 
 static void _flipping_update(struct battle *battle,double elapsed) {
-  
-  //if (slomo--<0) slomo=5; else return;
+
+  /* When (catchupclock) expires, we set (forceterm) and then there's no more bouncing.
+   */
+  if (BATTLE->catchupclock>0.0) {
+    if ((BATTLE->catchupclock-=elapsed)<=0.0) {
+      BATTLE->forceterm=1;
+    }
+  }
   
   struct player *player=BATTLE->playerv;
   int i=2;
@@ -252,16 +311,20 @@ static void _flipping_update(struct battle *battle,double elapsed) {
     player_update_common(battle,player,elapsed);
   }
   
-  /* First player to become done, the game is over.
+  /* Wait for both players to finish.
    */
-  struct player *l=BATTLE->playerv;
-  struct player *r=l+1;
-  if (l->done||r->done) {
-    if (l->done==r->done) battle->outcome=0;
-    else if (l->done<0) battle->outcome=-1;
-    else if (l->done>0) battle->outcome=1;
-    else if (r->done<0) battle->outcome=1;
-    else if (r->done>0) battle->outcome=-1;
+  if (battle->outcome==-2) {
+    struct player *l=BATTLE->playerv;
+    struct player *r=l+1;
+         if ((l->done>0)&&(l->landingq_display<l->landingq)) ; // wait for meter to catch up
+    else if ((r->done>0)&&(r->landingq_display<r->landingq)) ; // ''
+    if (l->done&&r->done) {
+      double lscore=flipping_compute_score(battle,l);
+      double rscore=flipping_compute_score(battle,r);
+      if (lscore<rscore) battle->outcome=-1;
+      else if (lscore>rscore) battle->outcome=1;
+      else battle->outcome=0;
+    }
   }
 }
 
@@ -304,6 +367,28 @@ static void player_render(struct battle *battle,struct player *player) {
   graf_set_filter(g_graf,1);
   batsup_render_decal(dstx,dsty,srcx,srcy,NS_sys_tilesize,NS_sys_tilesize*2.0,player->xform,t,1.0);
   graf_set_filter(g_graf,0);
+  
+  /* Scoreboard.
+   * Inner bars are 21x4.
+   * Offsets from (sbx0,sby): 0,-5 ; 0,1
+   */
+  int sbx0=player->x-(NS_sys_tilesize>>1);
+  int sbx1=sbx0+NS_sys_tilesize;
+  int sby=GROUNDY+10;
+  graf_tile(g_graf,sbx0,sby,0xed,0);
+  graf_tile(g_graf,sbx1,sby,0xee,0);
+  graf_set_input(g_graf,0);
+  int barw=(int)((21.0*player->interacttime)/player->interactrange);
+  if (barw>0) {
+    if (barw>21) barw=21;
+    graf_fill_rect(g_graf,sbx0,sby-5,barw,4,0xff0000ff);
+  }
+  barw=(int)(21.0*player->landingq_display);
+  if (barw>0) {
+    if (barw>21) barw=21;
+    graf_fill_rect(g_graf,sbx0,sby+1,barw,4,0x008000ff);
+  }
+  graf_set_image(g_graf,RID_image_battle_desert);
 }
 
 /* Render.
@@ -315,11 +400,26 @@ static void _flipping_render(struct battle *battle) {
   graf_fill_rect(g_graf,0,GROUNDY,FBW,FBH-GROUNDY,battle->ctab[BATTLE_COLOR_GROUND]);
   graf_fill_rect(g_graf,0,GROUNDY,FBW,1,0x000000ff);
   
+  // Players, main stuff.
   struct player *l=BATTLE->playerv;
   struct player *r=l+1;
   graf_set_image(g_graf,RID_image_battle_desert);
   player_render(battle,l);
   player_render(battle,r);
+  
+  // Catchupclock above one player's head, when applicable.
+  if ((BATTLE->catchupclock>0.0)&&(BATTLE->catchupclock<5.0)) {
+    struct player *player=l->done?r:l;
+    if (!player->done) {
+      int s=1+(int)BATTLE->catchupclock;
+      if (s<1) s=1; else if (s>9) s=9;
+      graf_set_image(g_graf,RID_image_fonttiles);
+      graf_set_tint(g_graf,battle->ctab[BATTLE_COLOR_SKY_TEXT]);
+      graf_tile(g_graf,player->x,player->y-20,'0'+s,0);
+      graf_set_image(g_graf,RID_image_battle_desert);
+      graf_set_tint(g_graf,0);
+    }
+  }
 }
 
 /* Type definition.

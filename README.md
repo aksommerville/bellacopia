@@ -132,10 +132,10 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [x] fire: Adjust difficulty. High end is just a bit hot. ...still hot but now I can win it often as not.
 - [x] flapjack: Color the score counters like their flapjack.
 - [x] flapjack: Is it my imagination, or is the game actually harder at easy bias? Tried as the first step in a progressive run and lost twice in a row.
-- [ ] flipping: Adjust difficulty. Currently not possible at 0xff.
-- [ ] flying: Adjust difficulty. Less speed variation; at 0xff I don't think it's winnable.
-- [ ] gobbling: Adjust difficulty. Tone down the variance a little, it's still too hard at 0xff.
-- [ ] homerunderby: Adjust difficulty. Aim for 3 HR but only half a bat, at 0xff.
+- [x] flipping: Adjust difficulty. Currently not possible at 0xff.
+- [x] flying: Adjust difficulty. Less speed variation; at 0xff I don't think it's winnable.
+- [x] gobbling: Adjust difficulty. Tone down the variance a little, it's still too hard at 0xff.
+- [x] homerunderby: Adjust difficulty. Aim for 3 HR but only half a bat, at 0xff.
 - [ ] hopscotch: Some visual indication when a cell becomes ready. And I think even with that, we need to nerf the high end a little.
 - [ ] invading: It still feels heavily biased toward the defender.
 - [ ] jeter: Adjust difficulty, I don't think 0xff is winnable.
