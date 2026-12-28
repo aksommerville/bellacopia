@@ -4,10 +4,11 @@
 
 #include "game/batsup/battle_internal.h"
 
-#define CAKE_LIMIT 6
-#define FLIP_RATE 2.500
-#define COOKRATE_WORST 0.250
-#define COOKRATE_BEST  0.200
+#define CAKE_LIMIT 3
+#define SCORE_LIMIT 5
+#define BURNPLAN_LENGTH 7
+
+static uint32_t cake_color(double doneness);
 
 struct battle_flapjack {
   struct battle hdr;
@@ -27,14 +28,25 @@ struct battle_flapjack {
       int side; // 0,1, which side is cooking. The other one is visible.
       double flip; // 0..1..0
       double dflip; // (side) toggles when we go from positive to negative
+      int burnplan; // If nonzero, CPU will let it burn.
     } cakev[CAKE_LIMIT];
     int cakec;
     int cakep;
     double flipclock; // Decorative, just counts down while the spatula shows tilted.
     double cookratelo,cookratehi;
-    int validc,invalidc;
+    double fliprate;
     double fingerclock;
     double fingertime;
+    struct score {
+      int valid;
+      uint32_t color; // Derived from doneness.
+    } scorev[SCORE_LIMIT];
+    int scorec;
+    int vscore; // Count of (scorev) where (valid).
+    int burnplanv[BURNPLAN_LENGTH];
+    int burnplanp;
+    double cpufliplevel; // CPU player flips the next cake at this doneness. Changes randomly each flip.
+    double cpufliplo,cpufliphi;
   } playerv[2];
 };
 
@@ -49,13 +61,38 @@ static void _flapjack_del(struct battle *battle) {
 /* Reset cake.
  */
  
-static void cake_reset(struct battle *battle,struct player *player,struct cake *cake) {
+static void cake_reset(struct battle *battle,struct player *player,struct cake *cake,int midphase) {
+  cake->side=0;
   cake->doneness[0]=0.0;
   cake->doneness[1]=0.0;
   cake->indicatorclock=0.0;
   cake->indicator=0;
   cake->flip=0.0;
   cake->cookrate=player->cookratelo+((rand()&0xffff)*(player->cookratehi-player->cookratelo))/65535.0;
+  if (midphase) { // Optionally cook the downside a little, for the initial setup.
+    cake->doneness[0]=((rand()&0xffff)*0.250)/65535.0;
+  }
+  if (player->burnplanp>=BURNPLAN_LENGTH) player->burnplanp=0;
+  cake->burnplan=player->burnplanv[player->burnplanp++];
+}
+
+/* Add a random burn to the plan.
+ */
+ 
+static void player_set_burnplan(struct player *player) {
+  int availablec=0;
+  int i=BURNPLAN_LENGTH;
+  int *p=player->burnplanv;
+  for (;i-->0;p++) if (!*p) availablec++;
+  if (availablec<1) return;
+  int choice=rand()%availablec;
+  for (p=player->burnplanv,i=BURNPLAN_LENGTH;i-->0;p++) {
+    if (*p) continue;
+    if (!choice--) {
+      *p=1;
+      return;
+    }
+  }
 }
 
 /* Init player.
@@ -67,11 +104,32 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   } else { // Right.
     player->who=1;
   }
+  
+  player->fliprate=2.000*(1.0-player->skill)+3.000*player->skill;
+  player->cookratelo=0.300*(1.0-player->skill)+0.350*player->skill;
+  player->cookratehi=player->cookratelo*1.300;
+  
   if (player->human=human) { // Human.
   } else { // CPU.
-    player->fingertime=0.300*(1.0-player->skill)+0.200*player->skill;
+    player->fingertime=0.400*(1.0-player->skill)+0.300*player->skill;
     player->fingerclock=player->fingertime;
+    player->cpufliplo=0.600*(1.0-player->skill)+0.900*player->skill;
+    player->cpufliphi=0.700*(1.0-player->skill)+1.100*player->skill;
+    player->cpufliplevel=player->cpufliplo; // First flip will always be premature.
+    
+    // Prepare the burn plan.
+    const int burnclo=2;
+    const int burnchi=BURNPLAN_LENGTH-1;
+    int burnc=burnclo+(int)((1.0-player->skill)*(burnchi-burnclo));
+    if (burnc<=0) {
+      // cool they're already straight zeroes.
+    } else if (burnc>=BURNPLAN_LENGTH) {
+      memset(player->burnplanv,1,sizeof(player->burnplanv));
+    } else {
+      while (burnc-->0) player_set_burnplan(player);
+    }
   }
+  
   switch (face) {
     case NS_face_monster: {
         player->color=0x77573cff;
@@ -84,11 +142,9 @@ static void player_init(struct battle *battle,struct player *player,int human,in
       } break;
   }
   player->cakec=3;
-  player->cookratelo=COOKRATE_WORST*(1.0-player->skill)+COOKRATE_BEST*player->skill;
-  player->cookratehi=player->cookratelo*1.500;
   struct cake *cake=player->cakev;
   int i=player->cakec;
-  for (;i-->0;cake++) cake_reset(battle,player,cake);
+  for (;i-->0;cake++) cake_reset(battle,player,cake,1);
 }
 
 /* New.
@@ -150,6 +206,41 @@ static void player_flip(struct battle *battle,struct player *player) {
   bm_sound_pan(RID_sound_jump,player->who?PLAYER_PAN:-PLAYER_PAN);
 }
 
+/* Add a score for one cake.
+ */
+ 
+static void flapjack_score_valid(struct battle *battle,struct player *player,struct cake *cake) {
+  bm_sound_pan(RID_sound_collect,player->who?PLAYER_PAN:-PLAYER_PAN);
+  player->vscore++; // Count it for scoring purposes even if we don't have a slot for it.
+  
+  // If the scoreboard is full, drop any invalid one. If we fail in that, fine, don't show it. (won't happen)
+  if (player->scorec==SCORE_LIMIT) {
+    struct score *score=player->scorev+player->scorec-1;
+    int i=player->scorec;
+    for (;i-->0;score--) {
+      if (score->valid) continue;
+      player->scorec--;
+      memmove(score,score+1,sizeof(struct score)*(player->scorec-i));
+      break;
+    }
+  }
+  if (player->scorec>=SCORE_LIMIT) return;
+  
+  struct score *score=player->scorev+player->scorec++;
+  score->valid=1;
+  double doneness=(cake->doneness[0]>cake->doneness[1])?cake->doneness[0]:cake->doneness[1];
+  score->color=cake_color(doneness);
+}
+
+static void flapjack_score_invalid(struct battle *battle,struct player *player,struct cake *cake) {
+  bm_sound_pan(RID_sound_ouch,player->who?PLAYER_PAN:-PLAYER_PAN);
+  if (player->scorec>=SCORE_LIMIT) return; // Don't bother showing new invalid cakes once the scoreboard is full.
+  struct score *score=player->scorev+player->scorec++;
+  score->valid=0;
+  double doneness=(cake->doneness[0]>cake->doneness[1])?cake->doneness[0]:cake->doneness[1];
+  score->color=cake_color(doneness);
+}
+
 /* Update human player.
  */
  
@@ -174,7 +265,7 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
   player->fingerclock+=player->fingertime;
   
   /* If every cook-side is below half, chill.
-   * Otherwise move to the cookedest cake.
+   * Otherwise move to the cookedest cake, but not if we're planning to burn it.
    */
   int hotp=-1;
   int i=player->cakec;
@@ -182,8 +273,9 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
     struct cake *cake=player->cakev+i;
     if (cake->indicator) continue;
     if (cake->flip>0.0) continue;
+    if (cake->burnplan) continue;
     double done=cake->doneness[cake->side];
-    if (done<0.500) continue;
+    if (done<player->cpufliplevel) continue;
     if ((hotp>=0)&&(done<player->cakev[hotp].doneness[player->cakev[hotp].side])) continue;
     hotp=i;
   }
@@ -200,8 +292,11 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
   /* Flip it, or flip it not.
    * Flipping immediately is actually pretty good.
    * Makes the CPU player unnecessarily eager. So he's always beatable but also doesn't look broken or anything.
+   * After flipping, make up a new random threshold for the next flip.
    */
   player_flip(battle,player);
+  player->cpufliplevel=(rand()&0xffff)/65535.0;
+  player->cpufliplevel=(1.0-player->cpufliplevel)*player->cpufliplo+player->cpufliplevel*player->cpufliphi;
 }
 
 /* Update all players, after specific controller.
@@ -216,18 +311,16 @@ static void player_update_common(struct battle *battle,struct player *player,dou
   for (;i-->0;cake++) {
     if (cake->indicatorclock>0.0) {
       if ((cake->indicatorclock-=elapsed)<=0.0) {
-        cake_reset(battle,player,cake);
+        cake_reset(battle,player,cake,0);
       }
     } else if (cake->flip>0.0) {
       if (cake->dflip>0.0) {
-        if ((cake->flip+=elapsed*FLIP_RATE)>=1.0) {
+        if ((cake->flip+=elapsed*player->fliprate)>=1.0) {
           if (cake->indicator=rate_cake(battle,player,cake)) {
             if (cake->indicator<0) {
-              player->invalidc++;
-              bm_sound_pan(RID_sound_ouch,player->who?PLAYER_PAN:-PLAYER_PAN);
+              flapjack_score_invalid(battle,player,cake);
             } else {
-              player->validc++;
-              bm_sound_pan(RID_sound_collect,player->who?PLAYER_PAN:-PLAYER_PAN);
+              flapjack_score_valid(battle,player,cake);
             }
             cake->indicatorclock=1.000;
           } else {
@@ -236,15 +329,14 @@ static void player_update_common(struct battle *battle,struct player *player,dou
           }
         }
       } else {
-        if ((cake->flip-=elapsed*FLIP_RATE)<=0.0) {
+        if ((cake->flip-=elapsed*player->fliprate)<=0.0) {
         }
       }
     } else {
       cake->doneness[cake->side]+=cake->cookrate*elapsed;
       // Dead-man switch: If the cook-side doneness exceeds 2, kill the cake.
       if (cake->doneness[cake->side]>=2.0) {
-        player->invalidc++;
-        bm_sound_pan(RID_sound_ouch,player->who?PLAYER_PAN:-PLAYER_PAN);
+        flapjack_score_invalid(battle,player,cake);
         cake->indicator=-1;
         cake->indicatorclock=1.000;
       }
@@ -266,20 +358,13 @@ static void _flapjack_update(struct battle *battle,double elapsed) {
     player_update_common(battle,player,elapsed);
   }
   
-  // Game ends when the fifth cake gets scored. Ties are narrowly possible.
-  int cakec0=BATTLE->playerv[0].validc+BATTLE->playerv[0].invalidc;
-  int cakec1=BATTLE->playerv[1].validc+BATTLE->playerv[1].invalidc;
-  if ((cakec0>=5)||(cakec1>=5)) {
-    int score0=BATTLE->playerv[0].validc;
-    int score1=BATTLE->playerv[1].validc;
-    if (score0>score1) {
-      battle->outcome=1;
-    } else if (score0<score1) {
-      battle->outcome=-1;
-    } else {
-      battle->outcome=0;
-    }
-  }
+  // First to 5 valid cakes win. Ties are just barely possible.
+  struct player *l=BATTLE->playerv;
+  struct player *r=l+1;
+  if (l->vscore>=SCORE_LIMIT) {
+    if (r->vscore>=SCORE_LIMIT) battle->outcome=0;
+    else battle->outcome=1;
+  } else if (r->vscore>=SCORE_LIMIT) battle->outcome=-1;
 }
 
 /* Render player.
@@ -378,15 +463,15 @@ static void player_render(struct battle *battle,struct player *player) {
     }
   }
   
-  int scorec=player->validc+player->invalidc;
-  if (scorec) {
+  if (player->scorec) {
     int scorey=fldy+NS_sys_tilesize;
     int spacing=NS_sys_tilesize+1;
-    int scorew=scorec*spacing-1;
+    int scorew=player->scorec*spacing-1;
     int scorex=fldx+(fldw>>1)-(scorew>>1)+(NS_sys_tilesize>>1);
-    for (i=0;i<scorec;i++,scorex+=spacing) {
-      uint8_t tileid=(i<player->validc)?0xfd:0xfe;
-      graf_fancy(g_graf,scorex,scorey,tileid,0,0,NS_sys_tilesize,0,0);
+    struct score *score=player->scorev;
+    for (i=player->scorec;i-->0;score++,scorex+=spacing) {
+      graf_fancy(g_graf,scorex,scorey,0xfd,0,0,NS_sys_tilesize,0,score->color);
+      if (!score->valid) graf_fancy(g_graf,scorex,scorey,0xfe,0,0,NS_sys_tilesize,0,0);
     }
   }
 }

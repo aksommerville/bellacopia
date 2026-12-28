@@ -123,8 +123,7 @@ For games that distinguish Full Clear from Any%.
 
 ## Development time
 
-SUMMARY: Likely to be first, tho I still hold out hope of finishing in 2026.
-We will break the record on 3 Jan 2027.
+We will break the record on 13 Jan 2027.
 
 Measure via git commits. Only count thru the release, don't count post-release repairs or currency.
 Nothing older than CTM has reliable version control logs; they were all gitted after the fact if at all.
@@ -132,8 +131,10 @@ Bandit and Zen were both huge projects, probably in the neighborhood of 6 months
 The little games are typically one or two weeks.
 `echo $(( ($(date +%s -d 2026-09-25) - $(date +%s -d 2026-01-01)) / 86400))`.
 
+- 390 2004-09-15..2005-10-10 Bandit, per its README. (09-15 is a wild guess; it just says "September").
 - 380 2017-09-15..2018-09-30 Plunder Squad. First commit says "begin version control". Unclear how much work had been done before that; can't be much.
 - 346 2025-12-18..2026-11-29 <<< Bellacopia Maleficia.
 - 265 2023-01-06..2023-09-29 Full Moon.
 -  77 2024-10-07..2024-12-23 Spelling Bee.
 -  53 2015-08-12..2015-10-04 Campaign Trail of the Mummy. Work had been done before version control.
+
