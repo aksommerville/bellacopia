@@ -36,6 +36,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 
 ## TODO
 
+- [ ] !!! After re-defeating the guilds, it says we won 10 G, but my gold didn't change.
 - [ ] Consider options for making battles more progressive. Increasing difficulty, increasing payouts...
 - [ ] Definitely need better guidance at the very start. Make sure they understand root devils are the goal. And push the Divining Rod somehow.
 - [ ] Don't require alignment for bump triggers; they should trigger instantly.
@@ -124,25 +125,10 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Lots of monsters everywhere, and we can put really hard ones down here.
 
 - Battle repairs.
-- [x] erudition: Adjust difficulty. High end is too hot.
-- [x] fanning: Sound effects.
-- - Also adjust difficulty; I can't win at 0xff.
-- [x] fencing: Adjust difficulty, bring down the high end.
-- [x] fire: Sound effects.
-- [x] fire: Adjust difficulty. High end is just a bit hot. ...still hot but now I can win it often as not.
-- [x] flapjack: Color the score counters like their flapjack.
-- [x] flapjack: Is it my imagination, or is the game actually harder at easy bias? Tried as the first step in a progressive run and lost twice in a row.
-- [x] flipping: Adjust difficulty. Currently not possible at 0xff.
-- [x] flying: Adjust difficulty. Less speed variation; at 0xff I don't think it's winnable.
-- [x] gobbling: Adjust difficulty. Tone down the variance a little, it's still too hard at 0xff.
-- [x] homerunderby: Adjust difficulty. Aim for 3 HR but only half a bat, at 0xff.
-- [x] hopscotch: Some visual indication when a cell becomes ready. And I think even with that, we need to nerf the high end a little.
-- [x] invading: It still feels heavily biased toward the defender.
-- [x] jeter: Adjust difficulty, I don't think 0xff is winnable.
-- [ ] jewelry: Adjust difficulty, I don't think 0xff is winnable.
-- [ ] karatechop: Adjust difficulty. 0xff doesn't seem winnable.
-- [ ] lawnmowing: Adjust difficulty. Turn down the high end a little.
-- [ ] mixing: CPU guesses way off, it's ridiculous. And can we add a "drain" button, to make darker?
+- [x] jewelry: Adjust difficulty, I don't think 0xff is winnable. ...it can be won now, but still requires some luck.
+- [x] karatechop: Adjust difficulty. 0xff doesn't seem winnable.
+- [x] lawnmowing: Adjust difficulty. Turn down the high end a little.
+- [x] mixing: CPU guesses way off, it's ridiculous. And can we add a "drain" button, to make darker?
 - - Also, at 0xff, I've finished visually closer (to my eye) but CPU wins. What gives?
 - [ ] pairing: Maybe a penalty for a wrong guess? Or give the two players different challenge socks. As is, you can just spam the board and win every time.
 - [ ] pianothrowing: Adjust difficulty. 0xff doesn't look possible.
@@ -194,6 +180,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] "Are you sure?" at New Game if there's a save with anything done. But *do not* implement this yet! I want an unencumbered New Game during development.
 - - Or we could sidestep the issue by allowing multiple save files. Consider it.
 - [ ] Review accessibility once all battles are complete. Rhythm games should be possible without audio, color-based games should work for the colorblind, etc.
+- - [ ] mixing contest, definitely a colorblind problem.
 - [ ] Remove Debug Mode, or have it require a launch parameter or something. (it's ok if players get into it, just i don't want to present it as a recommendation)
 
 - Beta test. Aim to have this underway before GDEX.

@@ -69,7 +69,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->xform=EGG_XFORM_XREV;
   }
   
-  player->walkspeed=60.0*(1.0-player->skill)+150.0*player->skill;
+  player->walkspeed=80.0*(1.0-player->skill)+130.0*player->skill;
   player->walkspeed+=((rand()&0xffff)*10.0)/65535.0;
   
   if (player->human=human) { // Human.

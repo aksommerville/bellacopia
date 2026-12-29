@@ -49,8 +49,8 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->x=FBW-player->x;
   }
   
-  player->chargeup=0.100*(1.0-player->skill)+0.150*player->skill;
-  player->chargedown=0.400*(1.0-player->skill)+0.200*player->skill;
+  player->chargeup=0.120*(1.0-player->skill)+0.130*player->skill;
+  player->chargedown=0.350*(1.0-player->skill)+0.250*player->skill;
   player->thresh=0.750;
   
        if (player->skill>=0.800) player->tileid_thing=0x00; // egg
@@ -62,6 +62,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->instate=player->pvinstate=1;
   } else { // CPU.
     player->cpuintervallo=0.150*(1.0-player->skill)+0.140*player->skill;
+    if (battle->args.lctl||battle->args.rctl) player->cpuintervallo*=1.200;
     player->cpuintervalhi=player->cpuintervallo+0.080;
     player->cpuclock=0.500; // A tasteful intro delay.
   }
@@ -134,6 +135,17 @@ static void player_update_common(struct battle *battle,struct player *player,dou
   }
 }
 
+/* Is my peak charge greater than the other guy's?
+ * So that when both players are below their threshold, we show the greater one breaking its thing.
+ */
+ 
+static int player_is_higher(const struct battle *battle,const struct player *player) {
+  const struct player *other=(player==BATTLE->playerv)?(BATTLE->playerv+1):BATTLE->playerv;
+  if (player->peak<=other->peak) return 0;
+  if (other->peak>=other->thresh) return 0; // I'm below threshold but he's above. Don't interfere.
+  return 1;
+}
+
 /* Update player, for the brief period between commit and complete.
  * The bit when our hand comes down fast.
  * Controller does not run anymore.
@@ -143,7 +155,7 @@ static void player_update_post(struct battle *battle,struct player *player,doubl
   if (player->disposition) return;
   if ((player->charge-=3.000*elapsed)<=0.0) {
     player->charge=0.0;
-    if (player->peak>=player->thresh) {
+    if ((player->peak>=player->thresh)||player_is_higher(battle,player)) {
       bm_sound_pan(RID_sound_whack,player->who?PLAYER_PAN:-PLAYER_PAN);
       player->disposition=1;
     } else if (player->peak>=0.100) {

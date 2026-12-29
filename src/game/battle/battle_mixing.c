@@ -24,6 +24,7 @@ struct battle_mixing {
     int spill;
     double cpur,cpug,cpub;
     double cpuhold;
+    double thumb; // Added to final delta to influence scoring. Positive or negative, and small.
   } playerv[2];
 };
 
@@ -45,9 +46,16 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->who=1;
   }
   player->pourrate=10.0;
+  
+  // A very slight cheat advantage in scoring, per skill.
+  player->thumb=0.030*(1.0-player->skill)-0.030*player->skill;
+  
   if (player->human=human) { // Human.
     player->blackout=1;
   } else { // CPU.
+  
+    // CPU against a human gets a significant thumb on the scale.
+    if (battle->args.lctl||battle->args.rctl) player->thumb+=0.100;
   
     /* CPU decides in advance what color it's going to mix.
      * The target is already established.
@@ -57,7 +65,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
      * ...I think I screwed this up. It tends to make very close to white.
      * But that's good. CPU is supposed to be really bad at it. Cool.
      */
-    int err=(int)(60.0*player->skill+350.0*(1.0-player->skill));
+    int err=(int)(30.0*player->skill+100.0*(1.0-player->skill));
     int tr=(BATTLE->target>>24)&0xff;
     int tg=(BATTLE->target>>16)&0xff;
     int tb=(BATTLE->target>>8)&0xff;
@@ -252,18 +260,45 @@ static void player_update_common(struct battle *battle,struct player *player,dou
 /* Judge the two colors and set (battle->outcome).
  */
  
+struct mixcolor {
+  double r,g,b;
+  double h,s,v;
+};
+ 
+static struct mixcolor mixcolor_from_rgba(uint32_t rgba) {
+  struct mixcolor c;
+  c.r=((rgba>>24)&0xff)/255.0;
+  c.g=((rgba>>16)&0xff)/255.0;
+  c.b=((rgba>> 8)&0xff)/255.0;
+  double max,min,n,o;
+  if ((c.r>=c.g)&&(c.r>=c.b)) { max=c.r; min=(c.g<c.b)?c.g:c.b; n=c.g-c.b; o=0.0; }
+  else if (c.g>=c.b)          { max=c.g; min=(c.r<c.b)?c.r:c.b; n=c.b-c.r; o=2.0; }
+  else                        { max=c.b; min=(c.r<c.g)?c.r:c.g; n=c.r-c.g; o=4.0; }
+  if (max==min) c.h=0.0; // Perfect gray has no hue and would divide by zero; call it zero ie red.
+  else c.h=(o+n/(max-min))/6.0;
+  if (c.h<0.0) c.h+=1.0;
+  if (max>0.0) c.s=(max-min)/max;
+  else c.s=0.0;
+  c.v=max;
+  return c;
+}
+
+static double mixcolor_difference(const struct mixcolor *a,const struct mixcolor *b) {
+  double dh=a->h-b->h; if (dh<0.0) dh+=1.0; if (dh>0.5) dh=1.0-dh;
+  double ds=a->s-b->s; if (ds<0.0) ds=-ds;
+  ds*=0.333; // Reduce the impact of saturation. It's not as visible as hue.
+  // And don't consider value at all, even though it's highly perceptible -- Player colors always have 1.0 value.
+  return dh+ds;
+}
+ 
 static void mixing_judge(struct battle *battle,struct player *l,struct player *r) {
-  int tr=(BATTLE->target>>24)&0xff;
-  int tg=(BATTLE->target>>16)&0xff;
-  int tb=(BATTLE->target>> 8)&0xff;
-  int lr=(l->mixcolor>>24)&0xff; lr-=tr; if (lr<0) lr=-lr;
-  int lg=(l->mixcolor>>16)&0xff; lg-=tg; if (lg<0) lg=-lg;
-  int lb=(l->mixcolor>> 8)&0xff; lb-=tb; if (lb<0) lb=-lb;
-  int rr=(r->mixcolor>>24)&0xff; rr-=tr; if (rr<0) rr=-rr;
-  int rg=(r->mixcolor>>16)&0xff; rg-=tg; if (rg<0) rg=-rg;
-  int rb=(r->mixcolor>> 8)&0xff; rb-=tb; if (rb<0) rb=-rb;
-  int ld=lr+lg+lb;
-  int rd=rr+rg+rb;
+  struct mixcolor tc=mixcolor_from_rgba(BATTLE->target);
+  struct mixcolor lc=mixcolor_from_rgba(l->mixcolor);
+  struct mixcolor rc=mixcolor_from_rgba(r->mixcolor);
+  double ld=mixcolor_difference(&tc,&lc);
+  double rd=mixcolor_difference(&tc,&rc);
+  ld+=l->thumb;
+  rd+=r->thumb;
   if (ld<rd) battle->outcome=1;
   else if (ld>rd) battle->outcome=-1;
   else battle->outcome=0;

@@ -12,8 +12,8 @@
 #define SPRITEID_LEFT 1
 #define SPRITEID_RIGHT 2
 
-#define SPEED_LO 4.0 /* m/s */
-#define SPEED_HI 8.0
+#define SPEED_LO 4.5 /* m/s */
+#define SPEED_HI 7.5
 #define SLIDE_SPEED 1.0 /* m/s */
 
 struct battle_lawnmowing {
