@@ -130,8 +130,8 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [x] lawnmowing: Adjust difficulty. Turn down the high end a little.
 - [x] mixing: CPU guesses way off, it's ridiculous. And can we add a "drain" button, to make darker?
 - - Also, at 0xff, I've finished visually closer (to my eye) but CPU wins. What gives?
-- [ ] pairing: Maybe a penalty for a wrong guess? Or give the two players different challenge socks. As is, you can just spam the board and win every time.
-- [ ] pianothrowing: Adjust difficulty. 0xff doesn't look possible.
+- [x] pairing: Maybe a penalty for a wrong guess? Or give the two players different challenge socks. As is, you can just spam the board and win every time.
+- [x] pianothrowing: Adjust difficulty. 0xff doesn't look possible.
 - [ ] plumbing: Adjust difficulty. Maybe nix CPU speed adjustment, if we're doing that.
 - [ ] racketeering: Try an option for red-and-blue 3d glasses. Maybe AUX2 to toggle? That's how Rad Racer did it.
 - [ ] scubatuba: Adjust difficulty. Too hard at 0xff.

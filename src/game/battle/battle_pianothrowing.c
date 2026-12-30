@@ -58,11 +58,11 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   
   player->gravity_rate=100.0;
   player->gravity_limit=100.0;
-  player->charge_up=0.100*(1.0-player->skill)+0.200*player->skill;
-  player->charge_down=0.600*(1.0-player->skill)+0.400*player->skill;
-  player->dxhi=100.0*(1.0-player->skill)+130.0*player->skill;
-  double effect=0.200*(1.0-player->skill)+0.700*player->skill;
-  player->dxlo=player->dxhi*effect;
+  player->charge_up=0.110*(1.0-player->skill)+0.200*player->skill;
+  player->charge_down=0.580*(1.0-player->skill)+0.400*player->skill;
+  // (dxhi,dxlo) could vary but I think it's better to hold constant. The charge bar is the whole game.
+  player->dxhi=100.0;
+  player->dxlo=50.0;
   
   if (player->human=human) { // Human.
     player->blackout=1;

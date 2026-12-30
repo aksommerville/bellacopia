@@ -7,8 +7,7 @@
 #define COLC 3
 #define ROWC 3
 
-// How many orphans to match in the middle. Must be odd.
-#define ORPHANC 5
+#define ORPHAN_LIMIT 7 /* Must be <=COLC*ROWC. We'll divide by zero to remind you, if you change and break that. */
 
 struct battle_pairing {
   struct battle hdr;
@@ -23,16 +22,19 @@ struct battle_pairing {
     int blackout;
     int fldx,fldy,fldw,fldh;
     int score;
+    double penaltyclock; // Counts down after a wrong choice; can't interact while counting down.
+    double penaltytime; // Constant.
     double cputimelo,cputimehi;
     double cpuclock;
     int cpunextp;
+    
+    struct orphan {
+      uint8_t tileid;
+      int matched;
+    } orphanv[ORPHAN_LIMIT];
+    int orphanc; // Established at init, doesn't change.
+    int ox,oy,ow,oh; // Well for orphans, above play field.
   } playerv[2];
-  
-  struct orphan {
-    uint8_t tileid;
-    int matched; // -1,0,1 = left,unmatched,right
-  } orphanv[ORPHANC];
-  int ox,oy,ow,oh;
 };
 
 #define BATTLE ((struct battle_pairing*)battle)
@@ -48,9 +50,9 @@ static void _pairing_del(struct battle *battle) {
  
 static void player_init(struct battle *battle,struct player *player,int human,int face) {
   
+  // A few initial things. (fldy) is deferred until we prep the orphan well.
   player->fldw=32*COLC;
   player->fldh=32*ROWC;
-  player->fldy=(FBH>>1)-(player->fldh>>1);
   if (player==BATTLE->playerv) { // Left.
     player->who=0;
     player->fldx=(FBW>>1)-30-player->fldw;
@@ -59,11 +61,20 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->fldx=(FBW>>1)+30;
   }
   
+  player->penaltytime=1.000*(1.0-player->skill)+0.400*player->skill;
+  player->orphanc=lround(6.0*(1.0-player->skill)+4.0*player->skill); // We can go wider. I tried 3..7 and it's cool but I think too disparate.
+  if (player->orphanc<1) player->orphanc=1;
+  else if (player->orphanc>ORPHAN_LIMIT) player->orphanc=ORPHAN_LIMIT;
+  
   player->fldp=(ROWC>>1)*COLC+(COLC>>1);
   if (player->human=human) { // Human.
     player->blackout=1;
   } else { // CPU.
-    player->cputimehi=1.000*(1.0-player->skill)+0.400*player->skill;
+    player->cputimehi=1.500*(1.0-player->skill)+0.700*player->skill;
+    if (!battle->args.lctl&&!battle->args.rctl) {
+      // Reverse CPU penalty: When they're both CPU, speed them up a little.
+      player->cputimehi*=0.750;
+    }
     player->cputimelo=player->cputimehi*0.5;
     player->cpunextp=-1;
     player->cpuclock=1.000;
@@ -81,64 +92,56 @@ static void player_init(struct battle *battle,struct player *player,int human,in
       } break;
   }
   
-  /* Prepare the field.
-   * First, the five orphans get placed in random positions.
-   * Then all remaining positions are filled with random socks. Could be duplicates, that's ok.
+  /* Select 9 of the 18 socks for our field. Do not duplicate any.
    */
-  int emptypv[COLC*ROWC];
-  int emptypc=COLC*ROWC;
-  int i=emptypc; while (i-->0) emptypv[i]=i;
-  int orphanp=ORPHANC;
-  while (orphanp-->0) {
-    int p=rand()%emptypc;
-    player->fld[emptypv[p]]=BATTLE->orphanv[orphanp].tileid;
-    emptypc--;
-    memmove(emptypv+p,emptypv+p+1,sizeof(int)*(emptypc-p));
+  uint8_t unused[]={
+    0x70,0x80,0x90,0xa0,0xb0,0xc0,0xd0,0xe0,0xf0,
+    0x71,0x81,0x91,0xa1,0xb1,0xc1,0xd1,0xe1,0xf1,
+  };
+  int unusedc=sizeof(unused);
+  uint8_t *dst=player->fld;
+  int i=COLC*ROWC;
+  for (;i-->0;dst++) {
+    int p=rand()%unusedc;
+    *dst=unused[p];
+    unusedc--;
+    memmove(unused+p,unused+p+1,unusedc-p);
   }
-  while (emptypc-->0) {
-    int p=emptypv[emptypc];
-    uint8_t tileid=rand()%18;
-    if (tileid>=9) tileid=0x71+(tileid-9)*16;
-    else tileid=0x70+tileid*16;
-    player->fld[p]=tileid;
+  
+  /* Select randomly from my field, for the orphans.
+   * Again, no duplicates.
+   */
+  uint8_t avail[COLC*ROWC];
+  int availc=COLC*ROWC;
+  for (dst=avail,i=availc;i-->0;dst++) *dst=i;
+  struct orphan *orphan=player->orphanv;
+  for (i=player->orphanc;i-->0;orphan++) {
+    int p=rand()%availc;
+    orphan->tileid=player->fld[avail[p]];
+    orphan->matched=0;
+    availc--;
+    memmove(avail+p,avail+p+1,availc-p);
   }
+  
+  /* Orphan well centers horizontally on the play field, and they collectively center vertically.
+   */
+  player->oh=NS_sys_tilesize+4;
+  const int vspacing=4;
+  const int ocolw=20;
+  int totalh=player->oh+vspacing+player->fldh;
+  player->oy=(FBH>>1)-(totalh>>1);
+  player->fldy=player->oy+player->oh+vspacing;
+  player->ow=player->orphanc*ocolw;
+  player->ox=player->fldx+(player->fldw>>1)-(player->ow>>1);
 }
 
 /* New.
  */
  
 static int _pairing_init(struct battle *battle) {
-
-  /* Select the orphans. All are unique.
-   * We must do this before player_init, so they can ensure all pairs are possible.
-   */
-  uint8_t candidatev[]={
-    0x70,0x80,0x90,0xa0,0xb0,0xc0,0xd0,0xe0,0xf0,
-    0x71,0x81,0x91,0xa1,0xb1,0xc1,0xd1,0xe1,0xf1,
-  };
-  int candidatec=sizeof(candidatev);
-  int orphanc=0;
-  while (orphanc<ORPHANC) {
-    struct orphan *orphan=BATTLE->orphanv+orphanc++;
-    int cp=rand()%candidatec;
-    orphan->tileid=candidatev[cp];
-    candidatec--;
-    memmove(candidatev+cp,candidatev+cp+1,candidatec-cp);
-  }
-  
-  /* Premeasure the orphans' well.
-   */
-  BATTLE->ow=32;
-  BATTLE->oh=ORPHANC*32;
-  BATTLE->ox=(FBW>>1)-(BATTLE->ow>>1);
-  BATTLE->oy=(FBH>>1)-(BATTLE->oh>>1);
-
-  /* Initialize players.
-   */
   battle_normalize_bias(&BATTLE->playerv[0].skill,&BATTLE->playerv[1].skill,battle);
   player_init(battle,BATTLE->playerv+0,battle->args.lctl,battle->args.lface);
   player_init(battle,BATTLE->playerv+1,battle->args.rctl,battle->args.rface);
-  
   return 0;
 }
 
@@ -147,16 +150,17 @@ static int _pairing_init(struct battle *battle) {
  
 static void player_activate(struct battle *battle,struct player *player) {
   if ((player->fldp<0)||(player->fldp>=COLC*ROWC)) return; // Not possible but stay safe.
+  if (player->penaltyclock>0.0) return;
   uint8_t tileid=player->fld[player->fldp];
   if (!tileid) { // Selected an empty slot.
     bm_sound_pan(RID_sound_reject,player->who?PLAYER_PAN:-PLAYER_PAN);
     return;
   }
-  struct orphan *orphan=BATTLE->orphanv;
-  int i=ORPHANC;
+  struct orphan *orphan=player->orphanv;
+  int i=player->orphanc;
   for (;i-->0;orphan++) {
     if (!orphan->matched&&(orphan->tileid==tileid)) {
-      orphan->matched=player->who?1:-1;
+      orphan->matched=1;
       bm_sound_pan(RID_sound_collect,player->who?PLAYER_PAN:-PLAYER_PAN);
       player->score++;
       player->fld[player->fldp]=0;
@@ -165,12 +169,14 @@ static void player_activate(struct battle *battle,struct player *player) {
   }
   // Wrong sock.
   bm_sound_pan(RID_sound_reject,player->who?PLAYER_PAN:-PLAYER_PAN);
+  player->penaltyclock=player->penaltytime;
 }
 
 /* Move cursor.
  */
  
 static void player_move(struct battle *battle,struct player *player,int dx,int dy) {
+  if (player->penaltyclock>0.0) return;
   int x=player->fldp%COLC+dx; if (x<0) x=COLC-1; else if (x>=COLC) x=0;
   int y=player->fldp/COLC+dy; if (y<0) y=ROWC-1; else if (y>=ROWC) y=0;
   player->fldp=y*COLC+x;
@@ -195,6 +201,7 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
 
   /* Regulate timing. We act at specific intervals, random each time.
    */
+  if (player->penaltyclock>0.0) return;
   if (player->cpuclock>0.0) {
     player->cpuclock-=elapsed;
     return;
@@ -207,8 +214,8 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
   if ((player->cpunextp<0)||(player->cpunextp>=COLC*ROWC)) {
     int candidatev[COLC*ROWC];
     int candidatec=0;
-    const struct orphan *orphan=BATTLE->orphanv;
-    int i=ORPHANC;
+    const struct orphan *orphan=player->orphanv;
+    int i=player->orphanc;
     for (;i-->0;orphan++) { // orphan tileid are all unique; we depend on that here.
       if (orphan->matched) continue;
       int j=COLC*ROWC; while (j-->0) {
@@ -248,8 +255,8 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
    */
   uint8_t tileid=player->fld[player->fldp];
   int still_orphaned=0;
-  const struct orphan *orphan=BATTLE->orphanv;
-  int i=ORPHANC;
+  const struct orphan *orphan=player->orphanv;
+  int i=player->orphanc;
   for (;i-->0;orphan++) {
     if (orphan->matched) continue;
     if (orphan->tileid==tileid) {
@@ -267,7 +274,9 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
  */
  
 static void player_update_common(struct battle *battle,struct player *player,double elapsed) {
-  //TODO
+  if (player->penaltyclock>0.0) {
+    player->penaltyclock-=elapsed;
+  }
 }
 
 /* Update.
@@ -284,15 +293,16 @@ static void _pairing_update(struct battle *battle,double elapsed) {
     player_update_common(battle,player,elapsed);
   }
   
-  /* Game ends when the sum of scores reaches ORPHANC.
-   * Ties can only happen if we time out (not effected here).
-   * But we're coding as if they are possible, maybe if I accidentally change ORPHANC to something even.
+  /* Game ends when one player matches all his socks.
+   * Ties are just barely possible, if they match their final socks on the same frame.
    */
   struct player *l=BATTLE->playerv;
   struct player *r=l+1;
-  if (l->score+r->score>=ORPHANC) {
-    if (l->score>r->score) battle->outcome=1;
-    else if (l->score<r->score) battle->outcome=-1;
+  int ldone=(l->score>=l->orphanc);
+  int rdone=(r->score>=r->orphanc);
+  if (ldone||rdone) {
+    if (!rdone) battle->outcome=1;
+    else if (!ldone) battle->outcome=-1;
     else battle->outcome=0;
   }
 }
@@ -309,9 +319,24 @@ static void pairing_render_field(struct battle *battle,struct player *player) {
       graf_tile(g_graf,x,y,*tileid,0);
     }
   }
+  // Also the orphans:
+  const int ospacing=20;
+  y=player->oy+(player->oh>>1);
+  int x=player->ox+(ospacing>>1);
+  const struct orphan *orphan=player->orphanv;
+  int i=player->orphanc;
+  for (;i-->0;orphan++,x+=ospacing) {
+    if (orphan->matched) {
+      graf_tile(g_graf,x-2,y,orphan->tileid,0);
+      graf_tile(g_graf,x+2,y,orphan->tileid,0);
+    } else {
+      graf_tile(g_graf,x,y,orphan->tileid,0);
+    }
+  }
 }
 
 static void pairing_render_cursor(struct battle *battle,struct player *player) {
+  if (player->penaltyclock>0.0) return;
   int col=player->fldp%ROWC;
   int row=player->fldp/ROWC;
   int x1=player->fldx+16+32*col;
@@ -330,24 +355,6 @@ static void pairing_render_cursor(struct battle *battle,struct player *player) {
   graf_fancy(g_graf,x2,y2,0xfa,EGG_XFORM_XREV|EGG_XFORM_YREV,0,NS_sys_tilesize,0,player->color);
 }
 
-static void pairing_render_orphans(struct battle *battle) {
-  int x=BATTLE->ox+(BATTLE->ow>>1);
-  int y=BATTLE->oy+16;
-  const struct orphan *orphan=BATTLE->orphanv;
-  int i=ORPHANC;
-  for (;i-->0;orphan++,y+=32) {
-    if (orphan->matched<0) {
-      graf_tile(g_graf,x-12,y,orphan->tileid,0);
-      graf_tile(g_graf,x-8,y,orphan->tileid,0);
-    } else if (orphan->matched>0) {
-      graf_tile(g_graf,x+12,y,orphan->tileid,0);
-      graf_tile(g_graf,x+8,y,orphan->tileid,0);
-    } else {
-      graf_tile(g_graf,x,y,orphan->tileid,0);
-    }
-  }
-}
-
 /* Render.
  */
  
@@ -360,14 +367,14 @@ static void _pairing_render(struct battle *battle) {
   graf_fill_rect(g_graf,0,0,FBW,FBH,battle->ctab[BATTLE_COLOR_SKY]);
   graf_fill_rect(g_graf,l->fldx,l->fldy,l->fldw,l->fldh,0xffffff80);
   graf_fill_rect(g_graf,r->fldx,r->fldy,r->fldw,r->fldh,0xffffff80);
-  graf_fill_rect(g_graf,BATTLE->ox,BATTLE->oy,BATTLE->ow,BATTLE->oh,0xffff0080);
+  graf_fill_rect(g_graf,l->ox,l->oy,l->ow,l->oh,0xffff0080);
+  graf_fill_rect(g_graf,r->ox,r->oy,r->ow,r->oh,0xffff0080);
   
   /* Then tiles for all the socks.
    */
   graf_set_image(g_graf,RID_image_battle_underground);
   pairing_render_field(battle,l);
   pairing_render_field(battle,r);
-  pairing_render_orphans(battle);
   
   /* Then a cursor for each player.
    * These are separated so we hopefully get just one batch of tiles and one of fancies.
