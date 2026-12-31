@@ -277,8 +277,8 @@ I'd like to enter December with only Arcade Mode, credits, and touch-up outstand
 Goals:
 - [ ] Underworld and outerworld fully decorated.
 - [ ] More buried treasure, the final set.
-- [ ] All items in the right place. At a minimum, phonograph needs to move.
-- [ ] All quests finalish. (hc5, purse3, zoos)
+- [x] All items in the right place. At a minimum, phonograph needs to move.
+- [x] All quests finalish. (hc5, purse3, zoos)
 
 ## January 2027
 

@@ -21,6 +21,7 @@ static const int bucketfldv_side_quest[]={
   NS_fld_walk1,NS_fld_walk2,/*NS_fld_walk3,NS_fld_walk4,NS_fld_walk5,*/0,
   NS_fld_princess_battle1,NS_fld_princess_battle2,NS_fld_princess_battle3,0,
   NS_fld_postguild_hospital,NS_fld_postguild_labor,NS_fld_postguild_athlete,NS_fld_postguild_casino,NS_fld_postguild_public,NS_fld_postguild_food,0,
+  NS_fld_goblin_treasure,0,
 };
 static const int fldv_heart_container[]={
   NS_fld_hc1,NS_fld_hc2,NS_fld_hc3,NS_fld_hc4,NS_fld_hc5,

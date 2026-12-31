@@ -133,8 +133,8 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 
 - TODO Punted items, assess closer to release.
 - [ ] Final credits. See notes below.
-- [ ] Finalize zoo and rsprite assignment, once all battles are written.
-- [ ] ^ also the kidnappers at `sprite_princess.c:princess_spawn_kidnapper()`
+- [x] Finalize zoo and rsprite assignment, once all battles are written.
+- [x] ^ also the kidnappers at `sprite_princess.c:princess_spawn_kidnapper()`
 - [ ] It might be a problem that we use aggregate input state in the outer world but `[1]` in one-player battles. Maybe mitigate that somehow during a one-player battle?
 - [ ] Princess battles are currently random, neutral bias, and consequence-free. We could make it more interesting if we want.
 - [ ] What if we kept a huge set of per-battle high scores? Maybe accessible via the zoos?
@@ -220,30 +220,6 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Book of Cheating. Maybe a digital edition?
 - - [ ] Big banners, the kind that roll up into a case.
 - - - $130 at bannerbuzz.com.
-
-## Quests and Prizes
-
-- Don't delete finished items.
-- [x] End the war => Hookshot
-- [x] Run for mayor => no prize
-- [x] Hat the barrels => Bell
-- [x] Catch em all => (incremental; multiple)
-- [x] Rescue the Princess => purse+100
-- [x] Decipher the goblins' text => Phonograph
-- [x] Escape the labyrinth => no prize?
-- [x] Pay the toll trolls => no prize
-- [x] The toad and the boulder => eliminated
-- [x] Inventory critic => hc3
-- [ ] Expensive health care => Heart Container, plus incremental prizes. Can't be gold.
-- [x] Worldwide broom races => ?
-- [x] Tree stories => ?
-- [ ] Reverse Sokoban => ?
-- [x] Bridges => The bridges are their own prize.
-- This set of quests doesn't feel adequate. Need like a dozen more.
-
-- Prizes unassigned.
-- [x] hc5 -- invincibull
-- [x] purse3 -- knitter. (The King's upgrade doesn't have a "purse" name).
 
 ## Battles That Aren't Real Battles
 

@@ -228,6 +228,13 @@ static int goat_jigpiece_missing_but_neighbors_present() {
  
 static int game_get_gossip_strix() {
 
+  /* She has a snarky commiseration comment after you find the goblins' "treasure".
+   */
+  if (store_get_fld(NS_fld_goblin_treasure)&&!store_get_fld(NS_fld_goblin_treasure_ack)) {
+    store_set_fld(NS_fld_goblin_treasure_ack,1);
+    return 104;
+  }
+
   /* Same idea as game_get_advice_strix(), but different content and not as exhaustive.
    */
   if (!store_get_fld(NS_fld_mayor)) return 110; // You should run for mayor.
@@ -249,6 +256,7 @@ static int game_get_gossip_strix() {
   }
   if (!store_get_fld(NS_fld_purse1)) return 123; // There's more stuff in the temple. (implicitly covers seamonster, powerglove, seasonblocks, sphinx)
   if (!store_get_fld(NS_fld_hc5)) return 129; // Ask the Gods for help with factoring large integers.
+  if (!store_get_itemid(NS_itemid_bell)) return 150; // Steal from the elf!
   
   /* Tell us about the jigpiece you have to win from a goat.
    */

@@ -363,6 +363,9 @@ void begin_thingwalla(struct sprite *sprite) {
   modal_shop_add_item(modal,NS_itemid_bugspray,1,0);
   modal_shop_add_item(modal,NS_itemid_match,2,0);
   modal_shop_add_item(modal,NS_itemid_vanishing,6,0);
+  if (!store_get_itemid(NS_itemid_phonograph)) {
+    modal_shop_add_item(modal,NS_itemid_phonograph,80,0);
+  }
 }
 
 /* Fish Processor: Offers to change your fish into items.

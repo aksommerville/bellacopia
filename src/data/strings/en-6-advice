@@ -43,7 +43,7 @@
 43 Buy a magnifier at the temple's gift shop.
 44 Buy vanishing cream at the shop near the castle.
 45 Get a compass at Magnetic North.
-46 Get a prize from the barrel hat lady.
+46 Take a bell from an elf.
 47 Buy a telescope at the temple's gift shop.
 48 Find a treasure under the southwestern desert.
 49 Buy peppers at the shop near the castle.
@@ -52,7 +52,7 @@
 52 Buy a ridiculous thing at the inconvenience store.
 53 Find a treasure buried under the ice palace.
 54 Something is hidden underground, south from Cheapside.
-55 Find a secret treasure behind the goblins' star door.
+55 Buy a treasure from the things store.
 56 Find a treasure in the western fork of the Cheapside caves.
 57 Explore the fountain beneath the temple.
 58 A treasure awaits below the northeast corner of the world.
@@ -83,6 +83,7 @@
 101 My favorite color is blue.
 102 I saw a funny puppet show last week.
 103 The linguist's beard has bugs in it.
+104 The goblins' secret treasure was three green fish? Silly goblins!
 
 # Princess: Advice
 110 You should run for mayor of Fractia.
@@ -115,15 +116,16 @@
 135 Check the Temple's gift shop.
 136 Go shopping near the castle.
 137 You can get a free item at Magnetic North.
-138 Talk to the knitter, here in Botire.
+138 Ask an elf for a Christmas present.
 139 There's something below the southwest desert.
 140 Visit the Inconvenience Store, far southwest.
 141 I hear there's a treasure hidden under Fractia.
 142 Win some treasure at the Ice Palace.
 143 There's a treasure underground, south of Cheapside.
-#TODO: I'm planning to move the Phonograph, but not sure where yet.
-144 Steal the goblins' secret treasure!
+144 You can buy a new thing at the things store in Fractia.
 145 Look underground, due west of Cheapside.
 146 There's a powerful treasure hidden deep below the Temple.
 147 Have you explored the abandoned mine yet? They say it's accessible through the Ice Palace.
 
+# Odds and ends, added later.
+150 Did you know you can steal things during a Wrapping Contest?
