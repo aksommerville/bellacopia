@@ -139,7 +139,7 @@ static int factoring_choose_numbers(struct battle *battle) {
     ((battle->args.bias<=0x20)&&battle->args.lctl&&!battle->args.rctl)||
     ((battle->args.bias>=0xe0)&&!battle->args.lctl&&battle->args.rctl)
   ) {
-    const int small_primev[]={2,3,5,7,11,13};
+    const int small_primev[]={2,3,5,7,11};
     int small_primec=sizeof(small_primev)/sizeof(small_primev[0]);
     BATTLE->primea=small_primev[rand()%small_primec];
     BATTLE->primeb=small_primev[rand()%small_primec];

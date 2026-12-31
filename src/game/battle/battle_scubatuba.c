@@ -79,7 +79,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   player->downrate=40.0*(1.0-player->skill)+30.0*player->skill;
   player->blowrate=0.800*(1.0-player->skill)+1.200*player->skill;
   player->lossrate=-2.000*(1.0-player->skill)-1.0*player->skill;
-  player->scorescale=4.0*(1.0-player->skill)+9.0*player->skill;
+  player->scorescale=5.0*(1.0-player->skill)+7.0*player->skill;
   player->kickrate=3.000*(1.0-player->skill)+4.000*player->skill;
   if (player->human=human) { // Human.
     player->blackout=1;

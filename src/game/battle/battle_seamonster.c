@@ -48,7 +48,7 @@ static int _seamonster_init(struct battle *battle) {
   for (;i<TENTACLE_COUNT;i++,tentacle++) {
     tentacle->x=(FBW>>1)-80+(i+1)*26;
     tentacle->animclock=((rand()&0xffff)*0.500)/65535.0;
-    tentacle->animframe=rand()%2;
+    tentacle->animframe=rand()&3;
   }
   return 0;
 }
@@ -70,8 +70,8 @@ static void _seamonster_update(struct battle *battle,double elapsed) {
   int i=TENTACLE_COUNT;
   for (;i-->0;tentacle++) {
     if ((tentacle->animclock-=elapsed)<=0.0) {
-      tentacle->animclock+=0.500;
-      if (++(tentacle->animframe)>=2) tentacle->animframe=0;
+      tentacle->animclock+=0.300+((rand()&0xffff)*0.200)/65535.0;
+      if (++(tentacle->animframe)>=4) tentacle->animframe=0;
     }
   }
   
@@ -110,23 +110,25 @@ static void _seamonster_render(struct battle *battle) {
   
   // Tentacles.
   int smdsty=(int)BATTLE->monstery;
-  int tentsrcx=64;
+  int tentsrcx=48;
   int tentsrcy=176;
   int tentw=32;
   int tenth=80;
-  int tenty=smdsty-60;
+  int tenty=smdsty-tenth;
   struct tentacle *tentacle=BATTLE->tentaclev;
   int i=TENTACLE_COUNT;
   for (;i-->0;tentacle++) {
     uint8_t xform=0;
-    if (tentacle->animframe==1) xform=EGG_XFORM_XREV;
-    graf_decal_xform(g_graf,tentacle->x-16,tenty,tentsrcx,tentsrcy,tentw,tenth,xform);
+    int srcx=tentsrcx;
+    if (tentacle->animframe&1) xform=EGG_XFORM_XREV;
+    if (tentacle->animframe&2) srcx+=tentw;
+    graf_decal_xform(g_graf,tentacle->x-16,tenty,srcx,tentsrcy,tentw,tenth,xform);
   }
   
   // Sea Monster.
-  int smsrcx=96;
+  int smsrcx=112;
   int smsrcy=176;
-  int smw=160;
+  int smw=144;
   int smh=80;
   graf_decal(g_graf,(FBW>>1)-(smw>>1),smdsty,smsrcx,smsrcy,smw,smh);
   

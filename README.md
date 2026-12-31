@@ -132,10 +132,10 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - Also, at 0xff, I've finished visually closer (to my eye) but CPU wins. What gives?
 - [x] pairing: Maybe a penalty for a wrong guess? Or give the two players different challenge socks. As is, you can just spam the board and win every time.
 - [x] pianothrowing: Adjust difficulty. 0xff doesn't look possible.
-- [ ] plumbing: Adjust difficulty. Maybe nix CPU speed adjustment, if we're doing that.
+- [x] plumbing: Adjust difficulty. Maybe nix CPU speed adjustment, if we're doing that.
 - [ ] racketeering: Try an option for red-and-blue 3d glasses. Maybe AUX2 to toggle? That's how Rad Racer did it.
-- [ ] scubatuba: Adjust difficulty. Too hard at 0xff.
-- [ ] seamonster: Butt ugly, and not in a good way.
+- [x] scubatuba: Adjust difficulty. Too hard at 0xff.
+- [x] seamonster: Butt ugly, and not in a good way.
 - [ ] slapping: Adjust difficulty. Bring down the high end.
 - [ ] smashing: Adjust difficulty. I can tie at 0xff but can't win.
 - [ ] snaring: Adjust difficulty. High end just a smidge too hard.

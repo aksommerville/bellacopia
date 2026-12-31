@@ -70,14 +70,15 @@ static void _plumbing_del(struct battle *battle) {
  
 static uint8_t random_piece() {
   // Not all 16 combinations are valid, in fact there are 7.
-  switch (rand()%7) {
-    case 0: return EGG_BTN_UP|EGG_BTN_DOWN;
-    case 1: return EGG_BTN_LEFT|EGG_BTN_RIGHT;
-    case 2: return EGG_BTN_UP|EGG_BTN_RIGHT;
-    case 3: return EGG_BTN_RIGHT|EGG_BTN_DOWN;
-    case 4: return EGG_BTN_DOWN|EGG_BTN_LEFT;
-    case 5: return EGG_BTN_LEFT|EGG_BTN_UP;
-    case 6: return EGG_BTN_LEFT|EGG_BTN_RIGHT|EGG_BTN_UP|EGG_BTN_DOWN;
+  // Plus we weight it a little: The crossover, west+south, and east+south pieces are only half as likely as the others.
+  switch (rand()%11) {
+    case 0: case 1: return EGG_BTN_UP|EGG_BTN_DOWN;
+    case 2: case 3: return EGG_BTN_LEFT|EGG_BTN_RIGHT;
+    case 4: case 5: return EGG_BTN_UP|EGG_BTN_RIGHT;
+    case 6: case 7: return EGG_BTN_LEFT|EGG_BTN_UP;
+    case 8: return EGG_BTN_RIGHT|EGG_BTN_DOWN;
+    case 9: return EGG_BTN_DOWN|EGG_BTN_LEFT;
+    case 10: return EGG_BTN_LEFT|EGG_BTN_RIGHT|EGG_BTN_UP|EGG_BTN_DOWN;
   }
   return 0;
 }
@@ -86,10 +87,10 @@ static uint8_t random_piece() {
  */
  
 static void player_init(struct battle *battle,struct player *player,int human,int face) {
+  player->y=player->outputy=ROWC>>1; // Will both get overwritten.
   if (player==BATTLE->playerv) { // Left.
     player->who=0;
     player->x=COLC>>2;
-    player->y=ROWC>>1;
   } else { // Right.
     player->who=1;
     player->x=(COLC*3)>>2;
@@ -101,7 +102,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   if (player->human=human) { // Human.
     player->delete_cooldown=DELETE_COOLDOWN; // To nix initial input.
   } else { // CPU.
-    player->cpumovehi=0.900*(1.0-player->skill)+0.400*player->skill;
+    player->cpumovehi=0.900*(1.0-player->skill)+0.500*player->skill;
     player->cpumovelo=player->cpumovehi*0.5;
     player->cpuwrenchhi=0.300*(1.0-player->skill)+0.200*player->skill;
     player->cpuwrenchlo=player->cpuwrenchhi*0.5;
@@ -122,9 +123,6 @@ static void player_init(struct battle *battle,struct player *player,int human,in
         player->tileid=0x7b;
       } break;
   }
-  player->outputy=OUTPUTY_MIN+(int)((1.0-player->skill)*(ROWC-1-OUTPUTY_MIN));
-  if (player->outputy<OUTPUTY_MIN) player->outputy=OUTPUTY_MIN;
-  else if (player->outputy>=ROWC-1) player->outputy=ROWC-2;
   // Fill upnext with random pieces.
   uint8_t *dst=player->upnext;
   int i=UPNEXT_SIZE;
@@ -135,10 +133,21 @@ static void player_init(struct battle *battle,struct player *player,int human,in
  */
  
 static int _plumbing_init(struct battle *battle) {
-  battle_normalize_bias(&BATTLE->playerv[0].skill,&BATTLE->playerv[1].skill,battle);
-  // or in simpler cases: BATTLE->difficulty=battle_scalar_difficulty(battle);
-  player_init(battle,BATTLE->playerv+0,battle->args.lctl,battle->args.lface);
-  player_init(battle,BATTLE->playerv+1,battle->args.rctl,battle->args.rface);
+  struct player *l=BATTLE->playerv;
+  struct player *r=l+1;
+  
+  battle_normalize_bias(&l->skill,&r->skill,battle);
+  player_init(battle,l,battle->args.lctl,battle->args.lface);
+  player_init(battle,r,battle->args.rctl,battle->args.rface);
+  
+  /* Players' output position, and initial cursor position, depend on (bias).
+   * Doing it out here because we want to step them one at a time, not symmetrically.
+   */
+       if (battle->args.bias<0x30) { l->outputy=l->y=3; r->outputy=r->y=5; }
+  else if (battle->args.bias<0x60) { l->outputy=l->y=4; r->outputy=r->y=5; }
+  else if (battle->args.bias<0x90) { l->outputy=l->y=4; r->outputy=r->y=4; }
+  else if (battle->args.bias<0xc0) { l->outputy=l->y=5; r->outputy=r->y=4; }
+  else                             { l->outputy=l->y=5; r->outputy=r->y=3; }
   
   // We could have more than 2 intakes, or adjust their positions. I think constant is ok.
   BATTLE->intakev[BATTLE->intakec++]=(struct intake){2,0};
