@@ -11,7 +11,7 @@
 #define DOGMARGIN 28
 #define DOGY 160
 #define DOGSPEED 80.0
-#define TIMELIMIT 19.800 /* Makes exactly three cycles, given the above margin and speed. It's important that we stop around the same phase we started at. */
+#define TIMELIMIT 19.200 /* Makes almost exactly three cycles, given the above margin and speed. It's important that we stop around the same phase we started at. */
 
 struct battle_topping {
   struct battle hdr;
@@ -58,7 +58,6 @@ static void _topping_del(struct battle *battle) {
  */
  
 static void player_init(struct battle *battle,struct player *player,int human,int face) {
-  player->y=60;
   if (player==BATTLE->playerv) { // Left.
     player->who=0;
     player->x=FBW/3;
@@ -66,6 +65,9 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->who=1;
     player->x=(FBW*2)/3;
   }
+  
+  player->y=(int)(50.0*(1.0-player->skill)+100.0*player->skill);
+  
   if (player->human=human) { // Human.
     player->blackout=1;
   } else { // CPU.
@@ -166,7 +168,7 @@ static void topping_waste(struct battle *battle,struct dribble *dribble) {
   if (!player) return;
   player->wastec++;
   player->score=calc_score(battle,player);
-  //TODO sound?
+  bm_sound_pan(RID_sound_topping_waste,player->who?PLAYER_PAN:-PLAYER_PAN);
 }
 
 /* Update human player.
@@ -266,7 +268,6 @@ static void _topping_update(struct battle *battle,double elapsed) {
           player->topc++;
           player->score=calc_score(battle,player);
         }
-        //TODO sound?
       }
     }
   }
@@ -298,47 +299,14 @@ static void player_render(struct battle *battle,struct player *player) {
   if (player->dribbling) tileid+=1;
   graf_fancy(g_graf,player->x,player->y-ht,tileid,0,0,NS_sys_tilesize,0,player->color);
   graf_fancy(g_graf,player->x,player->y+ht,tileid+0x10,0,0,NS_sys_tilesize,0,player->color);
-  
-  graf_fancy(g_graf,player->x-ht,player->y-NS_sys_tilesize*2,0xb5,0,0,NS_sys_tilesize,0,player->color); // bottle
-  graf_fancy(g_graf,player->x-ht,player->y-NS_sys_tilesize*3-1,0xb4,0,0,NS_sys_tilesize,0,player->color); // waste
-}
-
-static void player_render_score(struct battle *battle,struct player *player) {
-  int x0=player->x+8;
-  int y=player->y-NS_sys_tilesize*2;
-  int x,v;
-  #define DECUINT(n) { \
-    v=(n); \
-    x=x0; \
-    if (v>=100) { graf_tile(g_graf,x,y,0x30+(v/100)%10,0); x+=8; } \
-    if (v>=10) { graf_tile(g_graf,x,y,0x30+(v/10)%10,0); x+=8; } \
-    graf_tile(g_graf,x,y,0x30+v%10,0); \
-  }
-  DECUINT(player->topc)
-  y-=NS_sys_tilesize+1;
-  DECUINT(player->wastec)
-  
-  if (player->who) x0+=NS_sys_tilesize*3;
-  else x0-=NS_sys_tilesize*5;
-  y=player->y-NS_sys_tilesize*2;
-  DECUINT(player->score)
-  
-  if (!player->who) { // Draw the clock too, while we're at it.
-    int sec=(int)BATTLE->clock;
-    if (BATTLE->clock<=0.0) sec=0; else sec++;
-    if (sec<0) sec=0;
-    x0=FBW>>1;
-    if (sec>=10) x0-=8; else x0-=4;
-    y=24;
-    DECUINT(sec)
-  }
-  #undef DECUINT
 }
 
 /* Render.
  */
  
 static void _topping_render(struct battle *battle) {
+  struct player *l=BATTLE->playerv;
+  struct player *r=l+1;
 
   // Background. Blink at the last three seconds.
   if (BATTLE->clock<=0.0) {
@@ -374,14 +342,37 @@ static void _topping_render(struct battle *battle) {
     graf_fancy(g_graf,x,y,dribble->tileid,dribble->xform,0,NS_sys_tilesize,0,dribble->color);
   }
   
-  // Bottles and scoreboard framing.
-  player_render(battle,BATTLE->playerv+0);
-  player_render(battle,BATTLE->playerv+1);
+  // Bottles.
+  player_render(battle,l);
+  player_render(battle,r);
   
-  // Scoreboard.
-  graf_set_image(g_graf,RID_image_fonttiles);
-  player_render_score(battle,BATTLE->playerv+0);
-  player_render_score(battle,BATTLE->playerv+1);
+  // Clock in the middle.
+  {
+    graf_set_image(g_graf,RID_image_fonttiles);
+    int y=20;
+    int sec=(int)(BATTLE->clock+0.999);
+    if (sec<0) sec=0;
+    if (sec>=10) {
+      graf_tile(g_graf,(FBW>>1)-4,y,'0'+sec/10,0);
+      graf_tile(g_graf,(FBW>>1)+4,y,'0'+sec%10,0);
+    } else {
+      graf_tile(g_graf,(FBW>>1),y,'0'+sec,0);
+    }
+  }
+  
+  // Score bars.
+  {
+    const int hlimit=40;
+    const int barw=4;
+    const int boxw=2+barw*2; // Margins left and right, but none in the middle.
+    const int boxx=(FBW>>1)-(boxw>>1);
+    const int boxy=30;
+    graf_fill_rect(g_graf,boxx,boxy,boxw,hlimit+2,0x000000ff);
+    int lh=l->score; if (lh<0) lh=0; else if (lh>hlimit) lh=hlimit;
+    int rh=r->score; if (rh<0) rh=0; else if (rh>hlimit) rh=hlimit;
+    graf_fill_rect(g_graf,boxx+1,boxy+1+hlimit-lh,barw,lh,l->color);
+    graf_fill_rect(g_graf,boxx+1+barw,boxy+1+hlimit-rh,barw,rh,r->color);
+  }
 }
 
 /* Type definition.

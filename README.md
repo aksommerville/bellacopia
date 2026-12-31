@@ -143,9 +143,9 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [x] sonar: Adjust difficulty. 0xff is way too hard.
 - [x] sorting: Adjust difficulty, make 0xff winnable.
 - [x] stealing: Adjust difficulty, make 0xff winnable.
-- [ ] telekinesis: Adjust difficulty for the high end, also give some ongoing quality feedback. Flying "+1" etc.
-- [ ] tempting: Adjust difficulty. 0xff is unwinnable.
-- [ ] topping: Too many numbers. Use sliding bars instead.
+- [x] telekinesis: Adjust difficulty for the high end, also give some ongoing quality feedback. Flying "+1" etc.
+- [x] tempting: Adjust difficulty. 0xff is unwinnable.
+- [x] topping: Too many numbers. Use sliding bars instead.
 - [ ] topping: Adjust speed or time limit such that both players get exactly the same exposure. It matters at high bias.
 - [ ] weaving: If the first stroke is inconclusive, try others. Or maybe skip that first-stroke logic altogether, and give them whichever direction is more favorable.
 - [ ] wrapping: For certain gifts, allow delivering to my pocket instead of wrapping. Add candy, bomb, etc. Allow to get the Marionette and Bell this way?

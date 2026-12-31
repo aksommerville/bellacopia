@@ -5,6 +5,8 @@
 #include "game/batsup/battle_internal.h"
 
 #define GROUNDY 160
+#define BAUBLE_LIMIT 64
+#define BAUBLE_INTERVAL 0.150
 
 struct battle_telekinesis {
   struct battle hdr;
@@ -30,6 +32,7 @@ struct battle_telekinesis {
     double errort;
     double changeclock; // CPU players hold their input state for a certain interval.
     double armphase;
+    double baubleclock;
     
     // Precalculated output positions for the player's zodiac calendar:
     struct sign {
@@ -40,6 +43,13 @@ struct battle_telekinesis {
     int zx,zy; // ...and the center of that circle.
     
   } playerv[2];
+  
+  struct bauble {
+    double x,y;
+    double dx,dy;
+    uint8_t tileid;
+  } baublev[BAUBLE_LIMIT];
+  int baublec;
 };
 
 #define BATTLE ((struct battle_telekinesis*)battle)
@@ -58,16 +68,18 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   if (player==BATTLE->playerv) { // Left.
     player->who=0;
     player->x=(FBW>>1)-32-32;
-    player->targetd=3.000;//TODO vary?
+    player->targetd=3.000;
   } else { // Right.
     player->who=1;
     player->x=(FBW>>1)+32;
     player->xform=EGG_XFORM_XREV;
     player->targetd=-3.000;
   }
+  player->baubleclock=0.0;
+  player->baubleclock+=BAUBLE_INTERVAL*0.5*player->who; // And do them a half-turn out of phase with each other.
   if (player->human=human) { // Human.
   } else { // CPU.
-    player->error_range=(1.0-player->skill)*3.0;
+    player->error_range=(1.0-player->skill)*3.000+player->skill*1.000;
   }
   switch (face) {
     case NS_face_monster: {
@@ -169,6 +181,38 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
   }
 }
 
+/* Spawn a bauble.
+ */
+ 
+static struct bauble *telekinesis_spawn_bauble(struct battle *battle,struct player *player) {
+  if (BATTLE->baublec>=BAUBLE_LIMIT) return 0;
+  struct bauble *bauble=BATTLE->baublev+BATTLE->baublec++;
+  bauble->x=player->zx;
+  bauble->y=player->zy;
+  switch (player->input) {
+    case 0x40: bauble->y-=20.0; break;
+    case 0x08: bauble->x+=20.0; break;
+    case 0x02: bauble->y+=20.0; break;
+    case 0x10: bauble->x-=20.0; break;
+  }
+  bauble->dx=((rand()&0xffff)*80.0)/65535.0-40.0;
+  bauble->dy=-40.0-((rand()&0xffff)*20.0)/65535.0;
+  if (player->power>=0.800) {
+    bauble->tileid=0xc9;
+    //bm_sound_pan(RID_sound_telekinesis_1,player->who?PLAYER_PAN:-PLAYER_PAN);
+  } else if (player->power>=0.600) {
+    bauble->tileid=0xc8;
+    //bm_sound_pan(RID_sound_telekinesis_2,player->who?PLAYER_PAN:-PLAYER_PAN);
+  } else if (player->power>=0.400) {
+    bauble->tileid=0xc7;
+    //bm_sound_pan(RID_sound_telekinesis_3,player->who?PLAYER_PAN:-PLAYER_PAN);
+  } else {
+    bauble->tileid=0xc6;
+    //bm_sound_pan(RID_sound_telekinesis_4,player->who?PLAYER_PAN:-PLAYER_PAN);
+  }
+  return bauble;
+}
+
 /* Update all players, after specific controller.
  */
  
@@ -200,6 +244,14 @@ static void player_update_common(struct battle *battle,struct player *player,dou
     player->score+=player->power*elapsed;
   }
   
+  /* Spawn a bauble at regular intervals.
+   * Idea is to expose more concretely how well you're aimed.
+   */
+  if ((player->baubleclock-=elapsed)<=0.0) {
+    player->baubleclock+=BAUBLE_INTERVAL;
+    if (player->input) telekinesis_spawn_bauble(battle,player);
+  }
+  
   /* Advance decorative armphase, faster when more power.
    */
   player->armphase+=player->power*elapsed*20.0;
@@ -210,13 +262,27 @@ static void player_update_common(struct battle *battle,struct player *player,dou
  */
  
 static void _telekinesis_update(struct battle *battle,double elapsed) {
+  int i;
+  
+  /* Update decorative baubles.
+   */
+  struct bauble *bauble=BATTLE->baublev+BATTLE->baublec-1;
+  for (i=BATTLE->baublec;i-->0;bauble--) {
+    bauble->x+=bauble->dx*elapsed;
+    bauble->y+=bauble->dy*elapsed;
+    bauble->dy+=200.0*elapsed;
+    if (bauble->y>FBH+8.0) {
+      BATTLE->baublec--;
+      memmove(bauble,bauble+1,sizeof(struct bauble)*(BATTLE->baublec-i));
+    }
+  }
+  
   if (battle->outcome>-2) return;
   
   /* Update players.
    */
   struct player *player=BATTLE->playerv;
-  int i=2;
-  for (;i-->0;player++) {
+  for (i=2;i-->0;player++) {
     if (player->human) player_update_man(battle,player,elapsed,g_input[player->human]);
     else player_update_cpu(battle,player,elapsed);
     player_update_common(battle,player,elapsed);
@@ -371,6 +437,12 @@ static void _telekinesis_render(struct battle *battle) {
   graf_tile(g_graf,(FBW>>1)+9,42-dy,0xd9,EGG_XFORM_XREV);
   graf_tile(g_graf,FBW>>1,30,0xca,0);
   graf_tile(g_graf,FBW>>1,46,0xda,0);
+  
+  struct bauble *bauble=BATTLE->baublev;
+  int i=BATTLE->baublec;
+  for (;i-->0;bauble++) {
+    graf_tile(g_graf,(int)bauble->x,(int)bauble->y,bauble->tileid,0);
+  }
 }
 
 /* Type definition.
@@ -385,6 +457,7 @@ const struct battle_type battle_type_telekinesis={
   .no_contest=0,
   .support_pvp=1,
   .support_cvc=1,
+  .update_during_report=1,
   .input=battle_input_dpad,
   .imageid_default=RID_image_labyrinth,
   .del=_telekinesis_del,

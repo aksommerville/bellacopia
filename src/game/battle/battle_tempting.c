@@ -4,7 +4,7 @@
 #include "game/batsup/battle_internal.h"
 
 #define ROCKC 7
-#define SHIP_LIMIT 10
+#define SHIP_LIMIT 40
 #define PLAN_LIMIT 20 /* There's time for about 12 notes. No problem to go over (or under for that matter, it loops) */
 #define NOTE_LIMIT 8
 #define SHIP_ANIM_PERIOD 1.000
@@ -112,7 +112,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   player->notedphi=player->notedplo*1.500;
   player->notemaglo=1.0*(1.0-player->skill)+12.0*player->skill;
   player->notemaghi=player->notemaglo*1.500;
-  double temptr=20.0*(1.0-player->skill)+25.0*player->skill;
+  double temptr=25.0*(1.0-player->skill)+25.0*player->skill;
   player->temptr2=temptr*temptr;
     
   if (player->human=human) { // Human.
@@ -122,7 +122,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     player->pause=player->pausehi;
     
     // Select mistakes.
-    int mistakeclo=0;
+    int mistakeclo=1;
     int mistakechi=(int)(PLAN_LIMIT*0.600);
     int mistakec=(int)(mistakeclo*player->skill+mistakechi*(1.0-player->skill));
     if (mistakec<0) mistakec=0; else if (mistakec>=PLAN_LIMIT) mistakec=PLAN_LIMIT-1;
@@ -528,7 +528,7 @@ static void _tempting_update(struct battle *battle,double elapsed) {
   // Spawn a ship at regular intervals.
   if (battle->outcome==-2) {
     if ((BATTLE->spawnclock-=elapsed)<0.0) {
-      BATTLE->spawnclock+=1.500;
+      BATTLE->spawnclock+=0.500;
       if (BATTLE->shipc<SHIP_LIMIT) {
         struct ship *ship=BATTLE->shipv+BATTLE->shipc++;
         ship->defunct=0;
