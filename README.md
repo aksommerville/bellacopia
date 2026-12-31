@@ -136,11 +136,11 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] racketeering: Try an option for red-and-blue 3d glasses. Maybe AUX2 to toggle? That's how Rad Racer did it.
 - [x] scubatuba: Adjust difficulty. Too hard at 0xff.
 - [x] seamonster: Butt ugly, and not in a good way.
-- [ ] slapping: Adjust difficulty. Bring down the high end.
-- [ ] smashing: Adjust difficulty. I can tie at 0xff but can't win.
-- [ ] snaring: Adjust difficulty. High end just a smidge too hard.
-- [ ] snowboard: Scrape sound and flying snowflakes when you turn.
-- [ ] sonar: Adjust difficulty. 0xff is way too hard.
+- [x] slapping: Adjust difficulty. Bring down the high end.
+- [x] smashing: Adjust difficulty. I can tie at 0xff but can't win.
+- [x] snaring: Adjust difficulty. High end just a smidge too hard.
+- [x] snowboard: Scrape sound and flying snowflakes when you turn.
+- [x] sonar: Adjust difficulty. 0xff is way too hard.
 - [ ] sorting: Adjust difficulty, make 0xff winnable.
 - [ ] stealing: Adjust difficulty, make 0xff winnable.
 - [ ] telekinesis: Adjust difficulty for the high end, also give some ongoing quality feedback. Flying "+1" etc.

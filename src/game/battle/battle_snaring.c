@@ -79,7 +79,7 @@ static void player_init(struct battle *battle,struct player *player,int human,in
     /* With a penalty range of 0.250, the balanced CPU player is a match for me, we both win sometimes. (disregarding penalties)
      * At 0.100 he's really good. Don't let it go down to zero; that player would be perfect and totally unfair.
      */
-    double fuzzlimit=player->skill*0.100+(1.0-player->skill)*0.250;
+    double fuzzlimit=player->skill*0.125+(1.0-player->skill)*0.250;
   
     /* Every stroke I'm going to make is planned in advance, ie right now.
      * We'll deliberately miss a fixed count of strokes per skill.
@@ -458,6 +458,7 @@ static void _snaring_update(struct battle *battle,double elapsed) {
  */
  
 static void snaring_render_chart(struct battle *battle,int midx,int midy,double playhead,const double *notev,int notec) {
+  midx+=4; // The background tiles are a bit off-center. Correct that here.
   // Each measure is two tiles, and there's a cap on each end.
   int fullw=(1+4*2+1)*NS_sys_tilesize;
   int xl=midx-(fullw>>1);
@@ -548,8 +549,18 @@ static void _snaring_render(struct battle *battle) {
     struct player *l=BATTLE->playerv;
     struct player *r=l+1;
     int barh=60;
-    int lh=(int)(l->score*n*barh);
-    int rh=(int)(r->score*n*barh);
+    // Ensure that the ending positions are at least one pixel apart, when we're not tied.
+    int lpeak=(int)(barh*l->score);
+    int rpeak=(int)(barh*r->score);
+    if (lpeak==rpeak) {
+      if (battle->outcome==-1) {
+        rpeak+=1;
+      } else if (battle->outcome==1) {
+        lpeak+=1;
+      }
+    }
+    int lh=(int)(lpeak*n);
+    int rh=(int)(rpeak*n);
     graf_fill_rect(g_graf,(FBW>>1)-4,groundy-lh,4,lh,l->color);
     graf_fill_rect(g_graf,(FBW>>1),groundy-rh,4,rh,r->color);
   }

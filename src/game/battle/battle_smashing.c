@@ -47,7 +47,6 @@ struct battle_smashing {
     // For CPU players:
     int throw; // Counts down until the one we're going to miss. Only relevant at low difficulties.
     int vegid;
-    double leadlo,leadhi; // Timing range per difficulty, constant. This is how much time we waste per vegetable.
     double falldx,jumpdx; // Selected timing for the current vegetable. Phrased in terms of distance to vegetable.
   } playerv[2];
   
@@ -107,8 +106,6 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   } else { // CPU.
     player->throw=(int)((1.0-player->skill)*THROW_MIN+player->skill*THROW_MAX);
     if (player->throw<1) player->throw=1;
-    player->leadhi=(1.0-player->skill)*0.250;
-    player->leadlo=player->leadhi*0.500;
   }
   switch (face) {
     case NS_face_monster: {
@@ -208,12 +205,13 @@ static void player_prepare_jump(struct battle *battle,struct player *player,stru
    * We compute against a narrower radius than player_update_common(), to avoid the ugly edges.
    */
   const double radius=12.0;
+  const double toe_charity=4.0; // Bring in the near edge by so much.
   double strikex_best,strikex_worst;
   if (player->who) {
-    strikex_best=radius;
+    strikex_best=radius-toe_charity;
     strikex_worst=-radius;
   } else {
-    strikex_best=-radius;
+    strikex_best=-radius+toe_charity;
     strikex_worst=radius;
   }
   double strikex=strikex_best*player->skill+strikex_worst*(1.0-player->skill);

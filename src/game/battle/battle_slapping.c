@@ -193,7 +193,7 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
       player->slap=1;
     }
   } else if (BATTLE->deck.cardidp==player->slapp+2) { // +2 rather than +1 because (deckp) advances at the draw, not the landing
-    const double best=0.200;
+    const double best=0.350;
     const double worst=0.800;
     player->ready=best+(1.0-player->skill)*(worst-best);
   }

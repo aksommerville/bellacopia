@@ -18,6 +18,7 @@
 struct battle_sonar {
   struct battle hdr;
   double goalx,goaly;
+  double reveal; // 0..1, counts up after completion to show the walls.
   
   /* Walls are constant after construction.
    * They all align to an axis and run as long as possible.
@@ -124,19 +125,23 @@ static int player_init(struct battle *battle,struct player *player,int human,int
     player->pathc=BATTLE->rpathc;
   }
   
-  player->walkspeed=3.0*(1.0-player->skill)+5.0*player->skill;
+  player->walkspeed=3.5*(1.0-player->skill)+4.5*player->skill;
   player->dbright=-0.500;
   player->sos=12.0;
   player->screechc=30;
-  player->screechtime=0.900*(1.0-player->skill)+0.400*player->skill;
+  player->screechtime=0.800*(1.0-player->skill)+0.500*player->skill;
   player->radius=9.0/(double)CELLSIZE; // Radius actually larger than the tile, so we don't cover walls.
   player->radius2=player->radius*player->radius;
   
   if (player->human=human) {
     player->blackout=1;
   } else {
-    player->walkspeed*=0.500; // Heavy CPU penalty.
-    player->delaymin=0.500*(1.0-player->skill)+2.000*player->skill;
+    if (battle->args.lctl||battle->args.rctl) {
+      // Mild CPU penalty. Human always gets the shorter path, and that makes the bigger difference.
+      player->walkspeed*=0.800;
+      player->screechtime*=1.250;
+    }
+    player->delaymin=1.000*(1.0-player->skill)+2.000*player->skill;
     player->delaymax=player->delaymin*2.0;
     player->delayclock=player->delaymin;
     player->targetx=player->x;
@@ -296,6 +301,7 @@ static int sonar_generate_maze(struct battle *battle) {
    * Humans won't use it, but we do need both.
    * If the path lengths disagree with the bias, rotate the grid a half-turn.
    * At 0x80, the typical one-player case, the shorter side goes left.
+   * UPDATE: When it's man vs cpu, the man always gets the shorter path, even at maximum difficulty.
    */
   BATTLE->lpathc=sonar_find_path(BATTLE->lpath,0,COLC*ROWC,battle,cellv,0,0,COLC>>1,ROWC>>1);
   BATTLE->rpathc=sonar_find_path(BATTLE->rpath,0,COLC*ROWC,battle,cellv,COLC-1,ROWC-1,COLC>>1,ROWC>>1);
@@ -303,8 +309,11 @@ static int sonar_generate_maze(struct battle *battle) {
   if (BATTLE->rpathc>COLC*ROWC) BATTLE->rpathc=0;
   if (BATTLE->lpathc&&BATTLE->rpathc&&(BATTLE->lpathc!=BATTLE->rpathc)) {
     int ok;
-    if (battle->args.bias<=0x80) ok=(BATTLE->lpathc<BATTLE->rpathc); // Favor left player.
-    else ok=(BATTLE->lpathc>BATTLE->rpathc); // Favor right player.
+    if (battle->args.lctl&&!battle->args.rctl) ok=(BATTLE->lpathc<BATTLE->rpathc); // Man vs CPU: Favor left.
+    else if (!battle->args.lctl&&battle->args.rctl) ok=(BATTLE->lpathc>BATTLE->rpathc); // CPU vs Man (not reachable): Favor right.
+    else if (battle->args.bias<0x80) ok=(BATTLE->lpathc<BATTLE->rpathc); // Favor left.
+    else if (battle->args.bias>0x80) ok=(BATTLE->lpathc>BATTLE->rpathc); // Favor right.
+    else ok=1; // Balanced bias for a man-man or cpu-cpu pair. Let it land wherever it does.
     if (!ok) {
       int ap=0,bp=COLC*ROWC-1;
       for (;ap<bp;ap++,bp--) {
@@ -677,12 +686,30 @@ static int screech_update(struct battle *battle,struct screech *screech,double e
  */
  
 static void _sonar_update(struct battle *battle,double elapsed) {
-  if (battle->outcome>-2) return;
+  struct player *l=BATTLE->playerv;
+  struct player *r=l+1;
+  int i;
+  
+  // Tick down lums and remove when defunct.
+  struct lum *lum=BATTLE->lumv+BATTLE->lumc-1;
+  for (i=BATTLE->lumc;i-->0;lum--) {
+    if ((lum->bright+=lum->dbright*elapsed)<=0.0) {
+      BATTLE->lumc--;
+      memmove(lum,lum+1,sizeof(struct lum)*(BATTLE->lumc-i));
+    }
+  }
+
+  // After completion, fade in the walls, shut down lums, and make the players unscreech.
+  if (battle->outcome>-2) {
+    if (BATTLE->reveal<1.0) BATTLE->reveal+=elapsed*0.500;
+    l->screechclock=0.0;
+    r->screechclock=0.0;
+    return;
+  }
   
   // Update players.
   struct player *player=BATTLE->playerv;
-  int i=2;
-  for (;i-->0;player++) {
+  for (i=2;i-->0;player++) {
     if (player->human) player_update_man(battle,player,elapsed,g_input[player->human],g_pvinput[player->human]);
     else player_update_cpu(battle,player,elapsed);
     player_update_common(battle,player,elapsed);
@@ -697,18 +724,7 @@ static void _sonar_update(struct battle *battle,double elapsed) {
     }
   }
   
-  // Tick down lums and remove when defunct.
-  struct lum *lum=BATTLE->lumv+BATTLE->lumc-1;
-  for (i=BATTLE->lumc;i-->0;lum--) {
-    if ((lum->bright+=lum->dbright*elapsed)<=0.0) {
-      BATTLE->lumc--;
-      memmove(lum,lum+1,sizeof(struct lum)*(BATTLE->lumc-i));
-    }
-  }
-  
   // First to reach the goal wins. In theory they could do it on the same frame.
-  struct player *l=BATTLE->playerv;
-  struct player *r=l+1;
   if (l->done) {
     if (r->done) battle->outcome=0;
     else battle->outcome=1;
@@ -733,6 +749,21 @@ static void _sonar_render(struct battle *battle) {
   int fldx=(FBW>>1)-(fldw>>1);
   int fldy=(FBH>>1)-(fldh>>1);
   int i;
+  
+  // Show all the walls after completion.
+  if (battle->outcome>-2) {
+    uint32_t color=(int)(BATTLE->reveal*0xff);
+    if (color>0xff) color=0xff;
+    color|=0x80808000;
+    const struct wall *wall=BATTLE->wallv;
+    for (i=BATTLE->wallc;i-->0;wall++) {
+      int ax=fldx+wall->ax*CELLSIZE;
+      int ay=fldy+wall->ay*CELLSIZE;
+      int bx=fldx+wall->bx*CELLSIZE;
+      int by=fldy+wall->by*CELLSIZE;
+      graf_line(g_graf,ax,ay,color,bx,by,color);
+    }
+  }
   
   // Lit walls.
   const struct lum *lum=BATTLE->lumv;
@@ -783,6 +814,7 @@ const struct battle_type battle_type_sonar={
   .no_contest=0,
   .support_pvp=1,
   .support_cvc=1,
+  .update_during_report=1,
   .input=battle_input_horz_a,
   .del=_sonar_del,
   .init=_sonar_init,

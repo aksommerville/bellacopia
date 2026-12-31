@@ -8,6 +8,7 @@
 #define PLAYER_RADIUS 6.0
 #define COURSE_W 150.0
 #define COURSE_H 800.0
+#define SNOWFLAKE_LIMIT 40
 
 struct battle_snowboard {
   struct battle hdr;
@@ -40,6 +41,8 @@ struct battle_snowboard {
     double gravity; // px/s**2
     double hurtclock;
     double hurtdx,hurtdy; // Unit vector; speed depends on clock.
+    double snowflake_clock;
+    double scrape_clock;
     
     // Constants per skill.
     double turn_speed; // px/s
@@ -50,6 +53,15 @@ struct battle_snowboard {
     double hurt_time; // s
     
   } playerv[2];
+  
+  struct snowflake {
+    double x,y;
+    double dx,dy;
+    double ttl;
+    uint8_t tileid;
+    uint8_t xform;
+  } snowflakev[SNOWFLAKE_LIMIT];
+  int snowflakec;
 };
 
 #define BATTLE ((struct battle_snowboard*)battle)
@@ -273,6 +285,40 @@ static void player_update_cpu(struct battle *battle,struct player *player,double
   player_cpu_decide(player,0);
 }
 
+/* Spawn a snowflake.
+ */
+ 
+static struct snowflake *snowboard_spawn_snowflake(struct battle *battle,struct player *player) {
+  if (BATTLE->snowflakec>=SNOWFLAKE_LIMIT) return 0;
+  struct snowflake *snowflake=BATTLE->snowflakev+BATTLE->snowflakec++;
+  snowflake->x=player->x;
+  snowflake->y=player->y+4.0;
+  if (player->turn>0) {
+    snowflake->x-=5.0;
+    snowflake->dx=-15.0;
+  } else {
+    snowflake->x+=5.0;
+    snowflake->dx=15.0;
+  }
+  snowflake->x+=((rand()&0xffff)*3.0)/65535.0-1.5;
+  snowflake->y+=((rand()&0xffff)*3.0)/65535.0-1.5;
+  snowflake->dy=0.0;
+  snowflake->ttl=0.500;
+  switch (rand()%9) {
+    case 0: snowflake->tileid=0x0f; break;
+    case 1: snowflake->tileid=0x1f; break;
+    case 2: snowflake->tileid=0x2d; break;
+    case 3: snowflake->tileid=0x2e; break;
+    case 4: snowflake->tileid=0x2f; break;
+    case 5: snowflake->tileid=0x3f; break;
+    case 6: snowflake->tileid=0x4d; break;
+    case 7: snowflake->tileid=0x4e; break;
+    default: snowflake->tileid=0x4f; break;
+  }
+  snowflake->xform=rand()&7;
+  return snowflake;
+}
+
 /* Update all players, after specific controller.
  */
  
@@ -303,6 +349,23 @@ static void player_update_common(struct battle *battle,struct player *player,dou
       player->x+=speed*elapsed*player->hurtdx;
       player->y+=speed*elapsed*player->hurtdy;
     }
+  }
+  
+  /* If we're turning, tick the snowflake clock.
+   */
+  if (player->turn) {
+    player->snowflake_clock-=elapsed;
+    while (player->snowflake_clock<=0.0) {
+      player->snowflake_clock+=0.050;
+      snowboard_spawn_snowflake(battle,player);
+    }
+    if ((player->scrape_clock-=elapsed)<=0.0) {
+      player->scrape_clock+=0.150;
+      bm_sound_pan(RID_sound_snowscrape,player->who?PLAYER_PAN:-PLAYER_PAN);
+    }
+  } else {
+    player->snowflake_clock=0.0;
+    player->scrape_clock=0.0;
   }
   
   /* Move horizontally if requested.
@@ -391,6 +454,37 @@ static void _snowboard_update(struct battle *battle,double elapsed) {
   }
   struct player *l=BATTLE->playerv;
   struct player *r=l+1;
+  
+  /* Update snowflakes.
+   */
+  struct snowflake *snowflake=BATTLE->snowflakev+BATTLE->snowflakec-1;
+  for (i=BATTLE->snowflakec;i-->0;snowflake--) {
+    if ((snowflake->ttl-=elapsed)<=0.0) {
+      BATTLE->snowflakec--;
+      memmove(snowflake,snowflake+1,sizeof(struct snowflake)*(BATTLE->snowflakec-i));
+    } else {
+      snowflake->x+=snowflake->dx*elapsed;
+      snowflake->y+=snowflake->dy*elapsed;
+      snowflake->dy+=4.0*elapsed;
+    }
+  }
+  
+  /* After completion, if the players are too close, cheat them apart slowly.
+   */
+  if (battle->outcome>-2) {
+    const double clearance=10.0;
+    const double speed=6.0; // px/s
+    double dx=r->x-l->x;
+    if ((dx>-clearance)&&(dx<clearance)) {
+      if (dx<0.0) { // (r) on the left
+        r->x-=speed*elapsed;
+        l->x+=speed*elapsed;
+      } else { // (r) on the right
+        r->x+=speed*elapsed;
+        l->x-=speed*elapsed;
+      }
+    }
+  }
   
   /* If (termclock) expires, end the game wherever it is right now.
    * Ties are possible but extremely unlikely.
@@ -492,6 +586,12 @@ static void snowboard_render_scene(
   else if (player->turn<0) tileid+=2;
   TILE(player->x,player->y,tileid,0)
   if (player->hurtclock>0.0) graf_set_tint(g_graf,0);
+  
+  // Snowflakes.
+  struct snowflake *snowflake=BATTLE->snowflakev;
+  for (i=BATTLE->snowflakec;i-->0;snowflake++) {
+    TILE(snowflake->x,snowflake->y,snowflake->tileid,snowflake->xform)
+  }
 }
 
 #undef TILE
