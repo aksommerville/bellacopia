@@ -1065,6 +1065,10 @@
 #define NS_fld_princess_battle3 315
 #define NS_fld_invincibull 316
 #define NS_fld_purse3 317 /* Knitter */
+#define NS_fld_zoo1_4 318
+#define NS_fld_zoo1_5 319
+#define NS_fld_zoo6_4 320
+#define NS_fld_zoo7_4 321
 
 /* "fld16" are 16 unsigned bits each.
  */

@@ -125,7 +125,9 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Lots of monsters everywhere, and we can put really hard ones down here.
 
 - Battle repairs.
+- [ ] cutting: Sound effects.
 - [ ] racketeering: Try an option for red-and-blue 3d glasses. Maybe AUX2 to toggle? That's how Rad Racer did it.
+- [ ] snowboard: Chime when crossing the finish line.
 - [ ] Find more opportunities for special battle prizes like Stealing and Fishing.
 - - Ensure that if real goods are awarded, the player is able to avoid them, to keep Minimalist Completion possible.
 

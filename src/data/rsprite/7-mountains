@@ -1,5 +1,6 @@
-rsprite sprite:beaver (u8:weight)5 (u8:limit)1 (u32)0
 rsprite sprite:stick (u8:weight)20 (u8:limit)1 (u32)0
+rsprite sprite:beaver (u8:weight)5 (u8:limit)1 (u32)0
 rsprite sprite:sparrow (u8:weight)5 (u8:limit)1 (u32)0
 rsprite sprite:goat (u8:weight)5 (u8:limit)1 (u32)0
 rsprite sprite:wolf (u8:weight)4 (u8:limit)1 (u32)0
+rsprite sprite:pheasant (u8:weight)5 (u8:limit)1 (u32)0

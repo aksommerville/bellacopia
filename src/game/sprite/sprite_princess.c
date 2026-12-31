@@ -198,29 +198,13 @@ static struct sprite *princess_spawn_kidnapper(struct sprite *sprite,const struc
     if (other->y>yhi) continue;
     return 0;
   }
-  int candidatev[]={ // Monster sprites I haven't placed yet. TODO Decide who actually belongs here. Maybe a specific "kidnapper" monster? Or adjust per map?
-    RID_sprite_bull,
-    RID_sprite_mouse,
-    RID_sprite_owl,
+  int candidatev[]={
     RID_sprite_geographer,
-    RID_sprite_elf,
-    RID_sprite_fishycist,
     RID_sprite_farmer,
-    RID_sprite_toad,
-    RID_sprite_joey,
-    RID_sprite_frog,
-    RID_sprite_chicken,
-    RID_sprite_squirrel,
-    RID_sprite_rabbit,
     RID_sprite_courtier,
-    RID_sprite_bear,
-    RID_sprite_puppy,
-    RID_sprite_duck,
     RID_sprite_duchess,
     RID_sprite_picker,
-    RID_sprite_monkey,
     RID_sprite_conductor,
-    RID_sprite_penguin,
   };
   int candidatec=sizeof(candidatev)/sizeof(int);
   int rid=candidatev[rand()%candidatec];

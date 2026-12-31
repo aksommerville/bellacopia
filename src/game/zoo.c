@@ -12,19 +12,17 @@ struct zoo_resident {
 static const struct zoo_resident zoo1v[]={
   {NS_fld_zoo1_0,RID_sprite_raccoon},
   {NS_fld_zoo1_1,RID_sprite_heron},
-  {NS_fld_zoo1_2,RID_sprite_pheasant},
+  {NS_fld_zoo1_2,RID_sprite_mouse},
   {NS_fld_zoo1_3,RID_sprite_fox},
-  //TODO flds not apportioned yet
-  //{NS_fld_zoo1_4,RID_sprite_bull},
-  //{NS_fld_zoo1_5,RID_sprite_mouse},
-  //{NS_fld_zoo1_6,RID_sprite_owl},
+  {NS_fld_zoo1_4,RID_sprite_toad},
+  {NS_fld_zoo1_5,RID_sprite_puppy},
 0};
 
 // East Desert
 static const struct zoo_resident zoo2v[]={
   {NS_fld_zoo2_0,RID_sprite_beetle},
   {NS_fld_zoo2_1,RID_sprite_koala},
-  {NS_fld_zoo2_2,RID_sprite_goat},//XXX
+  {NS_fld_zoo2_2,RID_sprite_joey},
   {NS_fld_zoo2_3,RID_sprite_ostrich},
 0};
 
@@ -32,7 +30,7 @@ static const struct zoo_resident zoo2v[]={
 static const struct zoo_resident zoo3v[]={
   {NS_fld_zoo3_0,RID_sprite_gunslinger},
   {NS_fld_zoo3_1,RID_sprite_crab},
-  {NS_fld_zoo3_2,RID_sprite_goat},//XXX
+  {NS_fld_zoo3_2,RID_sprite_chicken},
   {NS_fld_zoo3_3,RID_sprite_crow},
 0};
 
@@ -47,7 +45,7 @@ static const struct zoo_resident zoo4v[]={
 // North Jungle
 static const struct zoo_resident zoo5v[]={
   {NS_fld_zoo5_0,RID_sprite_orangutan},
-  {NS_fld_zoo5_1,RID_sprite_koala},//XXX
+  {NS_fld_zoo5_1,RID_sprite_monkey},
   {NS_fld_zoo5_2,RID_sprite_leopard},
   {NS_fld_zoo5_3,RID_sprite_elephant},
 0};
@@ -58,6 +56,7 @@ static const struct zoo_resident zoo6v[]={
   {NS_fld_zoo6_1,RID_sprite_sparrow},
   {NS_fld_zoo6_2,RID_sprite_goat},
   {NS_fld_zoo6_3,RID_sprite_wolf},
+  {NS_fld_zoo6_4,RID_sprite_pheasant},
 0};
 
 // West Tundra
@@ -66,14 +65,15 @@ static const struct zoo_resident zoo7v[]={
   {NS_fld_zoo7_1,RID_sprite_albatross},
   {NS_fld_zoo7_2,RID_sprite_polarbear},
   {NS_fld_zoo7_3,RID_sprite_reindeer},
+  {NS_fld_zoo7_4,RID_sprite_elf},
 0};
 
 // East Tundra
 static const struct zoo_resident zoo8v[]={
-  {NS_fld_zoo8_0,RID_sprite_walrus},
+  {NS_fld_zoo8_0,RID_sprite_bear},
   {NS_fld_zoo8_1,RID_sprite_albatross},
   {NS_fld_zoo8_2,RID_sprite_yak},
-  {NS_fld_zoo8_3,RID_sprite_reindeer},
+  {NS_fld_zoo8_3,RID_sprite_penguin},
 0};
 
 // Under Fractia
@@ -89,36 +89,36 @@ static const struct zoo_resident zoo10v[]={
   {NS_fld_zoo10_0,RID_sprite_spider},
   {NS_fld_zoo10_1,RID_sprite_gopher},
   {NS_fld_zoo10_2,RID_sprite_bat},
-  {NS_fld_zoo10_3,RID_sprite_walrus},//XXX
+  {NS_fld_zoo10_3,RID_sprite_owl},
 0};
 
 // Under West
 static const struct zoo_resident zoo11v[]={
   {NS_fld_zoo11_0,RID_sprite_spider},
   {NS_fld_zoo11_1,RID_sprite_bat},
-  {NS_fld_zoo11_2,RID_sprite_ogre},//XXX
-  {NS_fld_zoo11_3,RID_sprite_witch},//XXX
+  {NS_fld_zoo11_2,RID_sprite_frog},
+  {NS_fld_zoo11_3,RID_sprite_bull},
 0};
 
 // Under Botire
 static const struct zoo_resident zoo12v[]={
   {NS_fld_zoo12_0,RID_sprite_spider},
-  {NS_fld_zoo12_1,RID_sprite_bat},
+  {NS_fld_zoo12_1,RID_sprite_duck},
   {NS_fld_zoo12_2,RID_sprite_ghost},
   {NS_fld_zoo12_3,RID_sprite_giant},
 0};
 
 // Under Home
 static const struct zoo_resident zoo13v[]={
-  {NS_fld_zoo13_0,RID_sprite_spider},
-  {NS_fld_zoo13_1,RID_sprite_bat},
+  {NS_fld_zoo13_0,RID_sprite_tarantula},
+  {NS_fld_zoo13_1,RID_sprite_rat},
   {NS_fld_zoo13_2,RID_sprite_boaconstrictor},
   {NS_fld_zoo13_3,RID_sprite_mole},
 0};
 
 // Under Horizon
 static const struct zoo_resident zoo14v[]={
-  {NS_fld_zoo14_0,RID_sprite_spider},
+  {NS_fld_zoo14_0,RID_sprite_squirrel},
   {NS_fld_zoo14_1,RID_sprite_bat},
   {NS_fld_zoo14_2,RID_sprite_nosferatu},
   {NS_fld_zoo14_3,RID_sprite_snake},
@@ -143,7 +143,7 @@ static const struct zoo_resident zoo16v[]={
 // Under Southeast (Cheapside)
 static const struct zoo_resident zoo17v[]={
   {NS_fld_zoo17_0,RID_sprite_spider},
-  {NS_fld_zoo17_1,RID_sprite_bat},
+  {NS_fld_zoo17_1,RID_sprite_rabbit},
   {NS_fld_zoo17_2,RID_sprite_zombie},
   {NS_fld_zoo17_3,RID_sprite_eight},
 0};
@@ -194,6 +194,16 @@ int zoo_get_spriteid(int fld) {
     for (;zoo->fld;zoo++) {
       if (zoo->fld==fld) return zoo->spriteid;
     }
+  }
+  return 0;
+}
+
+int zoo_get_fldid(int fld0,int p) {
+  if (p<0) return 0;
+  const struct zoo_resident *zoo=zoo_by_first_fld(fld0);
+  if (!zoo) return 0;
+  for (;zoo->fld;zoo++) {
+    if (!p--) return zoo->fld;
   }
   return 0;
 }

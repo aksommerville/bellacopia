@@ -109,9 +109,9 @@ static void player_default_position(struct player *player) {
  */
  
 static uint8_t random_gift(struct battle *battle) {
-  // If we've decided to prioritize the bell, 1/6 gifts first get a crack at it.
+  // If we've decided to prioritize the bell, try that first.
   if (BATTLE->prioritize_bell) {
-    if (!(rand()%6)) {
+    if (!(rand()%8)) {
       int i=BATTLE->bonusc;
       while (i-->0) if (BATTLE->bonusv[i].itemid==20) return i;
     }

@@ -389,6 +389,7 @@ int zoo_get_count(int fld);
 int zoo_is_finished(int fld);
 
 int zoo_get_spriteid(int fld);
+int zoo_get_fldid(int fld0,int p);
 
 int zoo_get_ticker_text(char *dst,int dsta,int fld);
 

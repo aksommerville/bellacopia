@@ -95,9 +95,11 @@ static int _zookeeper_init(struct sprite *sprite) {
     fprintf(stderr,"%s:WARNING: Failed to locate catch zone.\n",__func__);
   }
   
-  int fld=SPRITE->fld;
-  int i=zoo_get_count(fld);
-  for (;i-->0;fld++) {
+  int fld0=SPRITE->fld;
+  int c=zoo_get_count(fld0);
+  int i=0;
+  for (;i<c;i++) {
+    int fld=zoo_get_fldid(fld0,i);
     if (store_get_fld(fld)) continue;
     int spriteid=zoo_get_spriteid(fld);
     if (zookeeper_wantv_add(sprite,spriteid)<0) return -1;
@@ -113,17 +115,16 @@ static int _zookeeper_init(struct sprite *sprite) {
  */
  
 static void zookeeper_acknowledge_capture(struct sprite *sprite,int rid,struct sprite *animal) {
-  int fld=SPRITE->fld;
-  int i=zoo_get_count(fld);
+  int c=zoo_get_count(SPRITE->fld);
+  int i=0;
   int ok=0;
-  for (;i-->0;fld++) {
+  for (;i<c;i++) {
+    int fld=zoo_get_fldid(SPRITE->fld,i);
     if (zoo_get_spriteid(fld)==rid) {
       ok=1;
+      store_set_fld(fld,1);
       break;
     }
-  }
-  if (ok) {
-    store_set_fld(fld,1);
   }
   
   struct sprite **otherp=GRP(solid)->sprv;

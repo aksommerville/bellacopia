@@ -1,0 +1,154 @@
+2026-12-31
+I think the set of battles and monsters is complete.
+Put everything where they belong.
+
+Currently only kidnapping, see sprite_princess.c:
+    RID_sprite_bull,      --under west
+    RID_sprite_mouse,     --meadow
+    RID_sprite_owl,       --under north
+    RID_sprite_elf,       --west tundra
+    RID_sprite_fishycist, --seamonster (no zoo)
+    RID_sprite_toad,      --meadow
+    RID_sprite_joey,      --east desert
+    RID_sprite_frog,      --under west
+    RID_sprite_chicken,   --west desert
+    RID_sprite_squirrel,  --under horizon
+    RID_sprite_rabbit,    --under southeast
+    RID_sprite_bear,      --east tundra
+    RID_sprite_puppy,     --meadow
+    RID_sprite_duck,      --under botire
+    RID_sprite_monkey,    --north jungle
+    RID_sprite_penguin,   --east tundra
+  humans:
+    RID_sprite_farmer,    --gate isthmus
+    RID_sprite_courtier,  --special, in the castle
+    RID_sprite_duchess,   --gate botire
+    RID_sprite_picker,    --gate south jungle (by desert)
+    RID_sprite_conductor, --gate west desert (by donut island)
+    RID_sprite_geographer,--gate north jungle
+    
+Zoos and rsprite:
+// Meadow+Forest. 1
+  {NS_fld_zoo1_0,RID_sprite_raccoon},
+  {NS_fld_zoo1_1,RID_sprite_heron},
+  {NS_fld_zoo1_2,RID_sprite_pheasant},//XXX
+  {NS_fld_zoo1_3,RID_sprite_fox},
+  mouse
+  toad
+  puppy
+
+// East Desert. 2
+  {NS_fld_zoo2_0,RID_sprite_beetle},
+  {NS_fld_zoo2_1,RID_sprite_koala},
+  {NS_fld_zoo2_2,RID_sprite_goat},//XXX
+  {NS_fld_zoo2_3,RID_sprite_ostrich},
+  joey
+
+// West Desert. 3
+  {NS_fld_zoo3_0,RID_sprite_gunslinger},
+  {NS_fld_zoo3_1,RID_sprite_crab},
+  {NS_fld_zoo3_2,RID_sprite_goat},//XXX
+  {NS_fld_zoo3_3,RID_sprite_crow},
+  chicken
+
+// South Jungle. 4
+  {NS_fld_zoo4_0,RID_sprite_leopard},
+  {NS_fld_zoo4_1,RID_sprite_hippopotamus},
+  {NS_fld_zoo4_2,RID_sprite_goat},
+  {NS_fld_zoo4_3,RID_sprite_cub},
+
+// North Jungle. 5
+  {NS_fld_zoo5_0,RID_sprite_orangutan},
+  {NS_fld_zoo5_1,RID_sprite_koala},//XXX
+  {NS_fld_zoo5_2,RID_sprite_leopard},
+  {NS_fld_zoo5_3,RID_sprite_elephant},
+  monkey
+
+// Mountains. 6
+  {NS_fld_zoo6_0,RID_sprite_beaver},
+  {NS_fld_zoo6_1,RID_sprite_sparrow},
+  {NS_fld_zoo6_2,RID_sprite_goat},
+  {NS_fld_zoo6_3,RID_sprite_wolf},
+  pheasant
+
+// West Tundra. 7
+  {NS_fld_zoo7_0,RID_sprite_walrus},
+  {NS_fld_zoo7_1,RID_sprite_albatross},
+  {NS_fld_zoo7_2,RID_sprite_polarbear},
+  {NS_fld_zoo7_3,RID_sprite_reindeer},
+  elf
+
+// East Tundra. 8
+  {NS_fld_zoo8_0,RID_sprite_walrus},//XXX
+  {NS_fld_zoo8_1,RID_sprite_albatross},
+  {NS_fld_zoo8_2,RID_sprite_yak},
+  {NS_fld_zoo8_3,RID_sprite_reindeer},//XXX
+  bear
+  penguin
+
+// Under Fractia. 9
+  {NS_fld_zoo9_0,RID_sprite_spider},
+  {NS_fld_zoo9_1,RID_sprite_shutterbug},
+  {NS_fld_zoo9_2,RID_sprite_bat},
+  {NS_fld_zoo9_3,RID_sprite_rat},
+
+// Under North. 10
+  {NS_fld_zoo10_0,RID_sprite_spider},
+  {NS_fld_zoo10_1,RID_sprite_gopher},
+  {NS_fld_zoo10_2,RID_sprite_bat},
+  {NS_fld_zoo10_3,RID_sprite_walrus},//XXX
+  owl
+
+// Under West. 11
+  {NS_fld_zoo11_0,RID_sprite_spider},
+  {NS_fld_zoo11_1,RID_sprite_bat},
+  {NS_fld_zoo11_2,RID_sprite_ogre},//XXX
+  {NS_fld_zoo11_3,RID_sprite_witch},//XXX
+  frog
+  bull
+
+// Under Botire. 12
+  {NS_fld_zoo12_0,RID_sprite_spider},
+  {NS_fld_zoo12_1,RID_sprite_bat},//XXX
+  {NS_fld_zoo12_2,RID_sprite_ghost},
+  {NS_fld_zoo12_3,RID_sprite_giant},
+  duck
+
+// Under Home. 13
+  {NS_fld_zoo13_0,RID_sprite_spider},//XXX
+  {NS_fld_zoo13_1,RID_sprite_bat},//XXX
+  {NS_fld_zoo13_2,RID_sprite_boaconstrictor},
+  {NS_fld_zoo13_3,RID_sprite_mole},
+  tarantula
+  rat
+
+// Under Horizon. 14
+  {NS_fld_zoo14_0,RID_sprite_spider},//XXX
+  {NS_fld_zoo14_1,RID_sprite_bat},
+  {NS_fld_zoo14_2,RID_sprite_nosferatu},
+  {NS_fld_zoo14_3,RID_sprite_snake},
+  squirrel
+
+// Under East. 15
+  {NS_fld_zoo15_0,RID_sprite_spider},
+  {NS_fld_zoo15_1,RID_sprite_bat},
+  {NS_fld_zoo15_2,RID_sprite_tarantula},
+  {NS_fld_zoo15_3,RID_sprite_skeleton},
+
+// Under Southwest. 16
+  {NS_fld_zoo16_0,RID_sprite_spider},
+  {NS_fld_zoo16_1,RID_sprite_bat},
+  {NS_fld_zoo16_2,RID_sprite_skeleton},
+  {NS_fld_zoo16_3,RID_sprite_pilfrabbit},
+
+// Under Southeast (Cheapside). 17
+  {NS_fld_zoo17_0,RID_sprite_spider},
+  {NS_fld_zoo17_1,RID_sprite_bat},//XXX
+  {NS_fld_zoo17_2,RID_sprite_zombie},
+  {NS_fld_zoo17_3,RID_sprite_eight},
+  rabbit
+  
+====================================================
+And who should actually participate in kidnapping?
+
+All the humans?

@@ -634,8 +634,10 @@ int game_get_item(int itemid,int quantity) {
       }
     } else {
       if (quantity) {
-        fprintf(stderr,"%s:%d:ERROR: Quantity %d unnecessarily provided for singleton itemid %d.\n",__FILE__,__LINE__,quantity,itemid);
-        return 0;
+        //fprintf(stderr,"%s:%d:ERROR: Quantity %d unnecessarily provided for singleton itemid %d.\n",__FILE__,__LINE__,quantity,itemid);
+        //return 0;
+        // This is fine. It does come up, when winning singleton items from a battle (bell,marionette).
+        quantity=0;
       }
     }
     if (!(invstore=store_add_itemid(itemid,quantity))) { // Presumably inventory full.
