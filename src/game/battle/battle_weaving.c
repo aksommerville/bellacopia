@@ -41,6 +41,7 @@ struct battle_weaving {
     int indt; // Controller sets.
     int term; // Set when (needlex) clamps, ie we reached the end.
     double runclock;
+    int sunnyside; // Set when scoring begins. Which vertical direction is good, for the even warps. (-1,1)
     
     struct sample {
       double x,y;
@@ -297,6 +298,49 @@ static void player_update_common(struct battle *battle,struct player *player,dou
   }
 }
 
+/* Set (player->sunnyside) according to her weave.
+ * We read ahead and try to pick the more favorable of the two orientations.
+ */
+ 
+static void weaving_choose_sunnyside(struct battle *battle,struct player *player) {
+  /* For each warp, find the one sample closest to it horizontally.
+   * Then tick two counters: What would my score be with negative (sunnyside), and what with positive?
+   * Don't count warps that look too close.
+   * We're not exactly scoring the weave here, just it's a sensible heuristic.
+   */
+  const int farenough=6;
+  int negc=0,posc=0;
+  int warpi=player->warpc;
+  while (warpi-->0) {
+    int x=player->warpxv[warpi];
+    int besty=0,bestdx=999;
+    const struct sample *sample=player->samplev;
+    int samplei=player->samplec;
+    for (;samplei-->0;sample++) {
+      int dx=sample->ix-x;
+      if (dx<0) dx=-dx;
+      if (dx>bestdx) break; // Stop when they start getting worse -- samples are sorted horizontally.
+      bestdx=dx;
+      besty=sample->iy;
+    }
+    int dy=besty-(FBH>>2);
+    if (dy<=-farenough) {
+      if (warpi&1) posc++;
+      else negc++;
+    } else if (dy>=farenough) {
+      if (warpi&1) negc++;
+      else posc++;
+    }
+  }
+  
+  /* Otherwise, pick the orientation that we believe will yield the higher score.
+   * If they're equal (eg if you don't touch the dpad at all), pick one at random, it doesn't matter.
+   */
+  if (negc>posc) player->sunnyside=-1;
+  else if (negc<posc) player->sunnyside=1;
+  else player->sunnyside=(rand()&1)?1:-1;
+}
+
 /* Examine my thread against one of my warps and update my score accordingly.
  * Return nonzero if (warpp) is a real point, zero if OOB.
  */
@@ -309,30 +353,8 @@ static int player_score_warp(struct battle *battle,struct player *player,int war
   double wx=player->warpxv[warpp];
   double wy=FBH*0.25;
    
-  /* First, find the sample point closest to the first warp, and that tells us the phase.
-   * (ie even-up or even-down, which side do we want to be on).
-   */
-  int sunnyside=0;
-  double wx0=player->warpxv[0];
-  const struct sample *sample=player->samplev;
-  int i=player->samplec;
-  if (player->who) {
-    for (;i-->0;sample++) {
-      if (sample->x<=wx0) {
-        if (sample->y<wy) sunnyside=-1;
-        else sunnyside=1;
-        break;
-      }
-    }
-  } else {
-    for (;i-->0;sample++) {
-      if (sample->x>=wx0) {
-        if (sample->y<wy) sunnyside=-1;
-        else sunnyside=1;
-        break;
-      }
-    }
-  }
+  if (!player->sunnyside) weaving_choose_sunnyside(battle,player);
+  int sunnyside=player->sunnyside;
   if (warpp&1) sunnyside=-sunnyside;
   
   /* Find all sample points within (radius) of (wx).
@@ -341,7 +363,9 @@ static int player_score_warp(struct battle *battle,struct player *player,int war
   int good=1;
   double xa=wx-radius;
   double xz=wx+radius;
-  for (sample=player->samplev,i=player->samplec;i-->0;sample++) {
+  const struct sample *sample=player->samplev;
+  int i=player->samplec;
+  for (;i-->0;sample++) {
     if (player->who) {
       if (sample->x<xa) break;
       if (sample->x>xz) continue;
@@ -394,7 +418,7 @@ static void _weaving_update(struct battle *battle,double elapsed) {
    */
   if (BATTLE->term) {
     if ((BATTLE->termclock-=elapsed)>0.0) return;
-    BATTLE->termclock+=0.300;
+    BATTLE->termclock+=0.250;
     struct player *l=BATTLE->playerv;
     struct player *r=l+1;
     int lok=player_score_warp(battle,l,BATTLE->termp);

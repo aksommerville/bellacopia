@@ -2,12 +2,15 @@
  */
 
 #include "game/batsup/battle_internal.h"
+#include "game/game.h"
 
 #define QUEUE_SIZE 5
 #define WR_LIMIT 4 /* Might be possible to have multiple, if you're fast. */
 #define SCORE_LIMIT 4
 #define SCORE_TTL 1.000
 #define DISPSCORE_TIME 0.010
+#define BONUS_LIMIT 20
+#define EXTRA_LIMIT 20
 
 struct battle_wrapping {
   struct battle hdr;
@@ -17,7 +20,9 @@ struct battle_wrapping {
     int human; // 0 for CPU, or the input index.
     double skill; // 0..1, reverse of each other.
     uint32_t color;
-    uint8_t queuev[QUEUE_SIZE]; // Upcoming gifts, always full. tileid in image:battle_tundra. Pop from [0].
+    uint8_t tileid; // image:battle_tundra
+    uint8_t xform;
+    uint8_t queuev[QUEUE_SIZE]; // Upcoming gifts, always full. tileid in image:battle_tundra or bonus index. Pop from [0].
     double queueoffset; // Snaps to 1 when we shuffle (queuev), then slides back to zero.
     int blackout;
     int indx,indy;
@@ -44,7 +49,7 @@ struct battle_wrapping {
     struct wr {
       int px,py,pw,ph; // Original bounds of paper.
       double x,y; // Position of toy on the paper initially, then position of the wrapped gift.
-      uint8_t tileid;
+      uint8_t tileid; // If <bonusc, it's a bonus index. (real gift tiles are all >0x90).
       double sealp; // 0..1, status of initial sealing. (tileid) changes when we reach 1.
       int l,r,t,b; // Sanitized distance of (x,y) to each edge.
     } wrv[WR_LIMIT];
@@ -59,7 +64,17 @@ struct battle_wrapping {
     } scorev[SCORE_LIMIT];
     int scorec;
     
+    uint8_t extrav[EXTRA_LIMIT]; // itemid
+    int extrac;
+    
   } playerv[2];
+  
+  struct bonus {
+    uint8_t itemid;
+    uint8_t tileid;
+    uint16_t imageid;
+  } bonusv[BONUS_LIMIT];
+  int bonusc;
 };
 
 #define BATTLE ((struct battle_wrapping*)battle)
@@ -89,14 +104,31 @@ static void player_default_position(struct player *player) {
   player->dx=player->dy=0.0;
 }
 
+/* Tileid or bonus index for a gift.
+ */
+ 
+static uint8_t random_gift(struct battle *battle) {
+  // When bonuses are possible (ie always), 1/5 gifts are a stealable bonus.
+  // It will not be obvious to the player whether a thing is stealable or not.
+  if (BATTLE->bonusc>0) {
+    if (!(rand()%5)) {
+      return rand()%BATTLE->bonusc;
+    }
+  }
+  // Otherwise, a random non-takeable thing.
+  return 0x97+rand()%9;
+}
+
 /* Init player.
  */
  
 static void player_init(struct battle *battle,struct player *player,int human,int face) {
   if (player==BATTLE->playerv) { // Left.
     player->who=0;
+    player->xform=0;
   } else { // Right.
     player->who=1;
+    player->xform=EGG_XFORM_XREV;
   }
   
   /* Using slightly drunken controls, too much eggnog, as the driver of difficulty.
@@ -116,30 +148,63 @@ static void player_init(struct battle *battle,struct player *player,int human,in
   switch (face) {
     case NS_face_monster: {
         player->color=0x808080ff;
+        player->tileid=0xe3;
       } break;
     case NS_face_dot: {
         player->color=0x411775ff;
+        player->tileid=0xb0;
       } break;
     case NS_face_princess: {
         player->color=0x0d3ac1ff;
+        player->tileid=0xc0;
       } break;
   }
   
   /* Fill the queue with random gifts.
-   * The choice of tile is purely decorative.
    */
   uint8_t *dst=player->queuev;
   int i=QUEUE_SIZE;
-  for (;i-->0;dst++) *dst=0x97+rand()%9;
-  player->gift=0x97+rand()%9;
+  for (;i-->0;dst++) *dst=random_gift(battle);
+  player->gift=random_gift(battle);
   player_random_paper(player);
   player_default_position(player);
+}
+
+/* Add a possible bonus.
+ */
+ 
+static void wrapping_add_bonus(struct battle *battle,uint8_t itemid) {
+  if (BATTLE->bonusc>=BONUS_LIMIT) return;
+  const struct item_detail *detail=item_detail_for_itemid(itemid);
+  if (!detail) return;
+  struct bonus *bonus=BATTLE->bonusv+BATTLE->bonusc++;
+  bonus->itemid=itemid;
+  bonus->imageid=RID_image_pause;
+  bonus->tileid=detail->tileid;
 }
 
 /* New.
  */
  
 static int _wrapping_init(struct battle *battle) {
+
+  /* Generate the possible bonuses.
+   * Note that battles don't include shared_symbols.h, so we're hard-coding the itemid.
+   */
+  //wrapping_add_bonus(battle,4); // match
+  //wrapping_add_bonus(battle,7); // bugspray. Kind of a shitty gift, let's not.
+  wrapping_add_bonus(battle,10); // candy
+  wrapping_add_bonus(battle,12); // vanishing
+  wrapping_add_bonus(battle,14); // gold
+  //wrapping_add_bonus(battle,15); // greenfish
+  wrapping_add_bonus(battle,16); // bluefish
+  wrapping_add_bonus(battle,17); // redfish
+  wrapping_add_bonus(battle,18); // heart
+  wrapping_add_bonus(battle,20); // bell TODO debatable!
+  wrapping_add_bonus(battle,25); // pepper
+  //wrapping_add_bonus(battle,31); // bomb
+  wrapping_add_bonus(battle,39); // marionette TODO debatable!
+
   battle_normalize_bias(&BATTLE->playerv[0].skill,&BATTLE->playerv[1].skill,battle);
   player_init(battle,BATTLE->playerv+0,battle->args.lctl,battle->args.lface);
   player_init(battle,BATTLE->playerv+1,battle->args.rctl,battle->args.rface);
@@ -153,7 +218,7 @@ static void player_queue_next(struct battle *battle,struct player *player) {
   player->gift=player->queuev[0];
   player_default_position(player);
   memmove(player->queuev,player->queuev+1,QUEUE_SIZE-1);
-  player->queuev[QUEUE_SIZE-1]=0x97+rand()%9;
+  player->queuev[QUEUE_SIZE-1]=random_gift(battle);
   player->queueoffset=1.0;
 }
 
@@ -178,6 +243,27 @@ static void wrapping_get_active_bounds(int *l,int *r,int *t,int *b,const struct 
   }
 }
 
+/* If my (x,y) is in the stealing range, commit that and return nonzero.
+ */
+ 
+static int player_maybe_take_extra(struct battle *battle,struct player *player) {
+  if (player->y>20) return 0;
+  if (player->who) {
+    if (player->x<(FBW>>1)-20) return 0;
+  } else {
+    if (player->x>20) return 0;
+  }
+  if (player->gift<BATTLE->bonusc) { // Only these low ones are actually gettable. Others, you just wasted it, nice job.
+    const struct bonus *bonus=BATTLE->bonusv+player->gift;
+    if (player->extrac<EXTRA_LIMIT) { // Ditto if our extra queue is full (extremely unlikely), you just lose it.
+      player->extrav[player->extrac++]=bonus->itemid;
+    }
+  }
+  player_queue_next(battle,player);
+  bm_sound_pan(RID_sound_treasure,player->who?PLAYER_PAN:-PLAYER_PAN);
+  return 1;
+}
+
 /* Commit active gift at the current location.
  */
  
@@ -192,6 +278,7 @@ static void player_commit(struct battle *battle,struct player *player) {
   int bl,br,bt,bb;
   wrapping_get_active_bounds(&bl,&br,&bt,&bb,battle,player);
   if ((x<bl)||(x>br)||(y<bt)||(y>bb)) {
+    if (player_maybe_take_extra(battle,player)) return;
     bm_sound_pan(RID_sound_reject,player->who?PLAYER_PAN:-PLAYER_PAN);
     player->reject=0.500;
     return;
@@ -449,6 +536,24 @@ static void _wrapping_update(struct battle *battle,double elapsed) {
   }
 }
 
+/* Extra prizes.
+ */
+ 
+static int _wrapping_get_prizes(struct prize *v,int a,struct battle *battle) {
+  struct player *player=BATTLE->playerv;
+  if (!player->human) player++;
+  if (!player->human) return 0;
+  int c=player->extrac;
+  if (c>a) c=a;
+  const uint8_t *itemid=player->extrav;
+  int i=c;
+  for (;i-->0;v++,itemid++) {
+    v->itemid=*itemid;
+    v->quantity=1;
+  }
+  return c;
+}
+
 /* Render player.
  * After completion, only transient things render (wrv and scorev).
  */
@@ -466,13 +571,25 @@ static void player_render(struct battle *battle,struct player *player,int fullx,
     graf_fill_rect(g_graf,fullx+player->px,fully+player->py,player->pw,player->ph,paperwhite);
   }
   
+  /* A little me in the corner.
+   */
+  graf_set_image(g_graf,RID_image_battle_tundra);
+  if (player->who) graf_tile(g_graf,fullx+fullw-10,fully+10,player->tileid,player->xform);
+  else graf_tile(g_graf,fullx+10,fully+10,player->tileid,player->xform);
+  
   /* Outgoing gifts, wrapping and departing.
    */
   const struct wr *wr=player->wrv;
   for (i=player->wrc;i-->0;wr++) {
     if (wr->sealp>=1.0) { // Sealed, departing.
-      graf_set_image(g_graf,RID_image_battle_tundra);
-      graf_tile(g_graf,fullx+(int)wr->x,fully+(int)wr->y,wr->tileid,0);
+      if (wr->tileid<BATTLE->bonusc) {
+        const struct bonus *bonus=BATTLE->bonusv+wr->tileid;
+        graf_set_image(g_graf,bonus->imageid);
+        graf_tile(g_graf,fullx+(int)wr->x,fully+(int)wr->y,bonus->tileid,0);
+      } else {
+        graf_set_image(g_graf,RID_image_battle_tundra);
+        graf_tile(g_graf,fullx+(int)wr->x,fully+(int)wr->y,wr->tileid,0);
+      }
     } else { // Sealing.
       /* The outer bounds collapse from (px,py,pw,ph) to a 16x16 square around the gift.
        * As they collapse, a pink border grows around the edge. From 0 to 8 pixels per edge, proportionate again to (sealp).
@@ -484,8 +601,14 @@ static void player_render(struct battle *battle,struct player *player,int fullx,
       int b=wr->py+wr->ph-(int)(wr->b*wr->sealp);
       int border=lround(wr->sealp*8.0);
       graf_fill_rect(g_graf,fullx+l,fully+t,r-l,b-t,paperwhite);
-      graf_set_image(g_graf,RID_image_battle_tundra);
-      graf_tile(g_graf,fullx+(int)wr->x,(int)wr->y,wr->tileid,0);
+      if (wr->tileid<BATTLE->bonusc) {
+        const struct bonus *bonus=BATTLE->bonusv+wr->tileid;
+        graf_set_image(g_graf,bonus->imageid);
+        graf_tile(g_graf,fullx+(int)wr->x,fully+(int)wr->y,bonus->tileid,0);
+      } else {
+        graf_set_image(g_graf,RID_image_battle_tundra);
+        graf_tile(g_graf,fullx+(int)wr->x,(int)wr->y,wr->tileid,0);
+      }
       if (border>0) {
         graf_fill_rect(g_graf,fullx+l,fully+t,border,b-t,paperpink);
         graf_fill_rect(g_graf,fullx+l,fully+t,r-l,border,paperpink);
@@ -507,7 +630,14 @@ static void player_render(struct battle *battle,struct player *player,int fullx,
   y-=(int)(player->queueoffset*queue_spacing);
   const uint8_t *qv=player->queuev;
   for (i=QUEUE_SIZE;i-->0;qv++,y-=queue_spacing) {
-    graf_tile(g_graf,x,y,*qv,0);
+    if (*qv<BATTLE->bonusc) {
+      const struct bonus *bonus=BATTLE->bonusv+(*qv);
+      graf_set_image(g_graf,bonus->imageid);
+      graf_tile(g_graf,x,y,bonus->tileid,0);
+    } else {
+      graf_set_image(g_graf,RID_image_battle_tundra);
+      graf_tile(g_graf,x,y,*qv,0);
+    }
   }
   
   /* Active gift.
@@ -518,7 +648,14 @@ static void player_render(struct battle *battle,struct player *player,int fullx,
     int tint=0x40+((player->reject*128.0)/0.500);
     graf_set_tint(g_graf,0xff000000|tint);
   }
-  graf_tile(g_graf,x,y,player->gift,0);
+  if (player->gift<BATTLE->bonusc) {
+    const struct bonus *bonus=BATTLE->bonusv+player->gift;
+    graf_set_image(g_graf,bonus->imageid);
+    graf_tile(g_graf,x,y,bonus->tileid,0);
+  } else {
+    graf_set_image(g_graf,RID_image_battle_tundra);
+    graf_tile(g_graf,x,y,player->gift,0);
+  }
   graf_set_tint(g_graf,0);
   
   // (scorev) renders in a separate pass.
@@ -630,4 +767,5 @@ const struct battle_type battle_type_wrapping={
   .init=_wrapping_init,
   .update=_wrapping_update,
   .render=_wrapping_render,
+  .get_prizes=_wrapping_get_prizes,
 };
