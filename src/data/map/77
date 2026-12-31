@@ -26,3 +26,4 @@ root @9,7 (u16:fld)root2
 root @9,8 (u16:fld)root2
 root @9,9 (u16:fld)root2
 root @9,10 (u16:fld)root2
+buriedtreasure @11,4 (u16:fld)bt24 (u16:itemid)gold (u8)10 0

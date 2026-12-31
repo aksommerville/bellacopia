@@ -16,3 +16,4 @@ position 0 1 2 *
 sprite @9,5 sprite:jigpiece (u32)0
 door @3,9 map:42 @14,9 0x0000
 rspriteres rsprite:uwest
+buriedtreasure @10,7 (u16:fld)bt27 (u16:itemid)gold (u8)10 0

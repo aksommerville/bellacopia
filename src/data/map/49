@@ -37,3 +37,4 @@ root @1,9 (u16:fld)root3
 rspriteres rsprite:southjungle
 race @18,6 4 1
 track @18,6 4 1
+buriedtreasure @7,5 (u16:fld)bt22 (u16:itemid)gold (u8)10 0

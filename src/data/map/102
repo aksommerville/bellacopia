@@ -17,3 +17,4 @@ sprite @12,7 sprite:jigpiece (u32)0
 sprite @5,1 sprite:ticker (u16:fld)zoo10_0 (u16)0
 sprite @10,3 sprite:zookeeper (u16:fld)zoo10_0 (u16)0
 zookeeper @4,2,6,4
+buriedtreasure @14,5 (u16:fld)bt26 (u16:itemid)gold (u8)10 0

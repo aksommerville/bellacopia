@@ -71,6 +71,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] Zoo genie challenges you to defeat all of the zoo's monsters in one cage match, once you've caught them all. Like the progressive guild battles.
 - - Come to think of it, should there be some generalization of cage matches?
 - [ ] After buying matches, I want some lingering passive display of the new count. Consider applying to all quantity-item purchases.
+- [ ] cartographer needs a sound effect when you buy.
 
 - Challenges for Ice Palace and other bonus zones. Underworld. Back of the temple? Goblins' cave?
 - - We can really cut loose with these and make them ridiculously hard, since they'll never be mandatory.

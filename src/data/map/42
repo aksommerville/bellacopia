@@ -25,3 +25,4 @@ fishodds @10,7 (u16:fishodds)rich (u16)0 (u16)0
 fishodds @9,7 (u16:fishodds)rich (u16)0 (u16)0
 fishodds @8,7 (u16:fishodds)rich (u16)0 (u16)0
 door @14,9 map:105 @3,9 0x0000
+buriedtreasure @6,6 (u16:fld)bt19 (u16:itemid)gold (u8)10 0

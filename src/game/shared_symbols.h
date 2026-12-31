@@ -1071,6 +1071,20 @@
 #define NS_fld_zoo7_4 321
 #define NS_fld_goblin_treasure 323
 #define NS_fld_goblin_treasure_ack 324
+#define NS_fld_bt19 325
+#define NS_fld_bt20 326
+#define NS_fld_bt21 327
+#define NS_fld_bt22 328
+#define NS_fld_bt23 329
+#define NS_fld_bt24 330
+#define NS_fld_bt25 331
+#define NS_fld_bt26 332
+#define NS_fld_bt27 333
+#define NS_fld_bt28 334
+#define NS_fld_bt29 335
+#define NS_fld_bt30 336
+#define NS_fld_bt31 337
+#define NS_fld_bt32 338
 
 /* "fld16" are 16 unsigned bits each.
  */

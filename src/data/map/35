@@ -38,3 +38,4 @@ sprite @8,3 sprite:tolltroll (u32)0
 rspriteres rsprite:southjungle
 race @19,5 4 3
 track @19,6 4 5
+buriedtreasure @2,5 (u16:fld)bt21 (u16:itemid)gold (u8)10 0
