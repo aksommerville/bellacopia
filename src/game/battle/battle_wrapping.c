@@ -14,6 +14,7 @@
 
 struct battle_wrapping {
   struct battle hdr;
+  int prioritize_bell;
   
   struct player {
     int who; // My index in this list.
@@ -108,6 +109,13 @@ static void player_default_position(struct player *player) {
  */
  
 static uint8_t random_gift(struct battle *battle) {
+  // If we've decided to prioritize the bell, 1/6 gifts first get a crack at it.
+  if (BATTLE->prioritize_bell) {
+    if (!(rand()%6)) {
+      int i=BATTLE->bonusc;
+      while (i-->0) if (BATTLE->bonusv[i].itemid==20) return i;
+    }
+  }
   // When bonuses are possible (ie always), 1/5 gifts are a stealable bonus.
   // It will not be obvious to the player whether a thing is stealable or not.
   if (BATTLE->bonusc>0) {
@@ -181,6 +189,11 @@ static void wrapping_add_bonus(struct battle *battle,uint8_t itemid) {
   bonus->itemid=itemid;
   bonus->imageid=RID_image_pause;
   bonus->tileid=detail->tileid;
+  if (itemid==20) { // bell -- if we're in one-player mode and they don't have it yet, prioritize.
+    if ((battle->args.lctl==1)&&(battle->args.rctl==0)&&!possessed_quantity_for_itemid(20,0)) {
+      BATTLE->prioritize_bell=1;
+    }
+  }
 }
 
 /* New.
@@ -200,10 +213,10 @@ static int _wrapping_init(struct battle *battle) {
   wrapping_add_bonus(battle,16); // bluefish
   wrapping_add_bonus(battle,17); // redfish
   wrapping_add_bonus(battle,18); // heart
-  wrapping_add_bonus(battle,20); // bell TODO debatable!
+  wrapping_add_bonus(battle,20); // bell
   wrapping_add_bonus(battle,25); // pepper
   //wrapping_add_bonus(battle,31); // bomb
-  wrapping_add_bonus(battle,39); // marionette TODO debatable!
+  wrapping_add_bonus(battle,39); // marionette
 
   battle_normalize_bias(&BATTLE->playerv[0].skill,&BATTLE->playerv[1].skill,battle);
   player_init(battle,BATTLE->playerv+0,battle->args.lctl,battle->args.lface);

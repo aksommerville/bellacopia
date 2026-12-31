@@ -189,16 +189,23 @@ static int knitter_cb(int optionid,void *userdata) {
 }
 
 static int knitter_cb_finaller(int optionid,void *userdata) {
+  /*XXX Not sure we need to interrupt play for this. You can hear the story for the first time when telling it to a tree.
   struct modal_args_cutscene args={
     .strix_title=7,
     .context=CUTSCENE_CONTEXT_EXPECTEDISH,
   };
   struct modal *modal=modal_spawn(&modal_type_cutscene,&args,sizeof(args));
+  /**/
   return 1;
 }
 
 static int knitter_cb_final(int optionid,void *userdata) {
-  game_get_item(NS_itemid_bell,0);
+  if (!store_get_fld(NS_fld_purse3)) {
+    int goldmax=store_get_fld16(NS_fld16_goldmax);
+    goldmax+=100;
+    store_set_fld16(NS_fld16_goldmax,goldmax);
+    store_set_fld(NS_fld_purse3,1);
+  }
   struct modal *dialogue=modal_get_topmost(&modal_type_dialogue);
   if (dialogue) {
     modal_dialogue_set_callback(dialogue,knitter_cb_finaller,0);
@@ -212,12 +219,13 @@ void begin_knitter(struct sprite *sprite) {
   if (store_get_itemid(NS_itemid_barrelhat)) {
     begin_dialogue(25,sprite);
   } else if (all_barrels_hatted()) {
-    if (store_get_itemid(NS_itemid_bell)) {
+    if (store_get_fld(NS_fld_purse3)) {
       begin_dialogue(31,sprite); // "Thanks again!"
     } else {
       store_set_fld(NS_fld_barrelhat_all,1);
-      struct modal *dialogue=begin_dialogue(26,sprite); // "Woo hoo, here have a bell."
+      struct modal *dialogue=begin_dialogue(26,sprite); // "Woo hoo, here have a purse upgrade."
       if (!dialogue) return;
+      bm_sound(RID_sound_treasure);
       modal_dialogue_set_callback(dialogue,knitter_cb_final,0);
     }
   } else {

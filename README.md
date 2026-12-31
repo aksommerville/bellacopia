@@ -49,7 +49,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] `sprite:130-buck` is available for reuse; orphaned because i didn't know what "steer" means, oops.
 - [ ] Things, hearts, and purse stories: Maybe not necessary to run it the first time. It's a source of conflict, maybe we just drop the trigger.
 - [ ] Some fireworks when an animal gets captured. "+5 Gold" does the trick, but when your purse is maxed, it feels dead.
-- [ ] Have the knitter give a purse upgrade instead of Bell. Make Wrapping Contest the only way to get Bell.
+- [x] Have the knitter give a purse upgrade instead of Bell. Make Wrapping Contest the only way to get Bell.
 - [ ] Make a fish that can only be caught in the dark.
 - [ ] `sprite:nurse` and `activity:bloodbank` have been removed. We can delete the sprite and activity if that's final.
 - [ ] Earn the labyrinth story travelling either direction. If you skip the escalator -- can do without cheating -- you get the story.
@@ -241,7 +241,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 
 - Prizes unassigned.
 - [x] hc5 -- invincibull
-- [ ] purse3 (the king's purse upgrade doesn't have a "purse" name, purse3 is the fourth and last)
+- [x] purse3 -- knitter. (The King's upgrade doesn't have a "purse" name).
 
 ## Battles That Aren't Real Battles
 
