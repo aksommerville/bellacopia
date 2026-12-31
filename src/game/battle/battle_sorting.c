@@ -92,11 +92,11 @@ static void player_init(struct battle *battle,struct player *player,int human,in
         player->bgcolor=0x0d3ac1ff;
       } break;
   }
-  player->xspeed=80.0*player->skill+40.0*(1.0-player->skill);
-  player->yspeed=25.0*player->skill+15.0*(1.0-player->skill);
-  player->fastspeed=150.0*player->skill+100.0*(1.0-player->skill);
-  if (!player->human) { // CPU speed penalty.
-    const double penalty=0.750;
+  player->xspeed=75.0*player->skill+50.0*(1.0-player->skill);
+  player->yspeed=22.0*player->skill+18.0*(1.0-player->skill);
+  player->fastspeed=130.0*player->skill+120.0*(1.0-player->skill);
+  if (!player->human&&(battle->args.lctl||battle->args.rctl)) { // CPU speed penalty.
+    const double penalty=0.700;
     player->xspeed*=penalty;
     player->yspeed*=penalty;
     player->fastspeed*=penalty;

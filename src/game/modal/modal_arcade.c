@@ -8,7 +8,7 @@
 
 #include "game/bellacopia.h"
 
-#define PRESELECT_BATTLE NS_battle_sonar
+#define PRESELECT_BATTLE NS_battle_stealing
 
 /* If nonzero, there are six discrete biases to choose from.
  * Zero for the more obvious continuous selection.

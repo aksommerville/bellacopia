@@ -21,8 +21,8 @@
 #define FIREBALL_LIMIT 8
 #define FIREBALL_SPEED 200.0 /* px/s */
 #define HURT_SPEED 200.0
-#define WALK_SPEED_LOW 70.0
-#define WALK_SPEED_HIGH 120.0
+#define WALK_SPEED_LOW 80.0
+#define WALK_SPEED_HIGH 110.0
 #define HUMAN_SPEED_BIAS 1.125 /* Humans get to go a little faster, to make up for the CPU's perfect reaction time. */
 #define CPU_TURNAROUND_TIME 0.300 /* CPU players changing direction (aside from stopping for the dragon), they wait this long first. */
 #define SPARKLE_LIMIT 3

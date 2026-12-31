@@ -141,8 +141,8 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [x] snaring: Adjust difficulty. High end just a smidge too hard.
 - [x] snowboard: Scrape sound and flying snowflakes when you turn.
 - [x] sonar: Adjust difficulty. 0xff is way too hard.
-- [ ] sorting: Adjust difficulty, make 0xff winnable.
-- [ ] stealing: Adjust difficulty, make 0xff winnable.
+- [x] sorting: Adjust difficulty, make 0xff winnable.
+- [x] stealing: Adjust difficulty, make 0xff winnable.
 - [ ] telekinesis: Adjust difficulty for the high end, also give some ongoing quality feedback. Flying "+1" etc.
 - [ ] tempting: Adjust difficulty. 0xff is unwinnable.
 - [ ] topping: Too many numbers. Use sliding bars instead.
