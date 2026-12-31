@@ -63,7 +63,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - Also, rename her to "Handmaiden". "Courtier" is something a little different.
 - [ ] Gate lots of regions with an NPC that you have to defeat in battle, like we did at the Temple. Maybe a policy that human monsters can't be rsprite, but can do this?
 - [ ] Gladiator Challenge. Use the ladder house in Botire. Get locked in a cage and you have win like 30 battles in a row.
-- [ ] `song:shifting_sand` should be in the main line. Pick one of the existing main line songs to use for Arcade mode.
+- [x] `song:shifting_sand` should be in the main line. Pick one of the existing main line songs to use for Arcade mode.
 - - Maybe use `crawling_chaos` for Root Devil battles. That ought to be a distinct song, and chaos is too short for outerworld music anyway.
 - [ ] Consider a replacement story if you skip the kidnap bit by entering goblins' cave via the back door. "Once upon a time there was a programmer who made a clever puzzle, but the player outsmarted him..."
 - [ ] Heart container, purse upgrade, and election stories, what would it take to show the events in the order they actually happened?

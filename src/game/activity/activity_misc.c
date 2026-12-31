@@ -20,9 +20,11 @@ void begin_phonograph() {
   };
   struct modal *modal=modal_spawn(&modal_type_dialogue,&args,sizeof(args));
   if (!modal) return;
-  struct song_name_and_rid songv[10];
-  int songc=bm_get_available_songs(songv,10);
-  if (songc<0) songc=0; else if (songc>10) songc=10;
+  #define LIMIT 20
+  struct song_name_and_rid songv[LIMIT];
+  int songc=bm_get_available_songs(songv,LIMIT);
+  if (songc<0) songc=0; else if (songc>LIMIT) songc=LIMIT;
+  #undef LIMIT
   struct song_name_and_rid *song=songv;
   for (;songc-->0;song++) {
     modal_dialogue_add_option_string_id(modal,RID_strings_item,song->name,song->rid);

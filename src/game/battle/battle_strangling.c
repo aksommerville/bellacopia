@@ -1,5 +1,7 @@
 #include "game/batsup/battle_internal.h"
 
+void bm_song_force(int rid);
+
 #define END_COOLDOWN 1.0
 #define GROUNDY 150
 #define LABEL_SPEED 40.0 /* px/s */
@@ -130,6 +132,8 @@ static void strangling_change_requirements(struct battle *battle) {
  */
  
 static int _strangling_init(struct battle *battle) {
+
+  bm_song_force(RID_song_crawling_chaos);
   
   double diff=(double)battle->args.bias/255.0;
   double invdiff=1.0-diff;

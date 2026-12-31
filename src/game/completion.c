@@ -362,9 +362,9 @@ int bm_song_for_outerworld() {
     case 1: return RID_song_ladder_to_nowhere;
     case 2: return RID_song_barrel_of_salt;
     case 3: return RID_song_tripping_over_my_tongue;
-    case 4: return RID_song_dust_mote;
-    case 5: return RID_song_feet_to_the_fire;
-    case 6: return RID_song_crawling_chaos;
+    case 4: return RID_song_shifting_sand;
+    case 5: return RID_song_dust_mote;
+    case 6: return RID_song_feet_to_the_fire;
     case 7: return RID_song_smoke_and_mirrors; // Calm, long, and high-quality: What plays forever after you've won.
   }
   // And our universal fallback (won't happen) is Barrel of Salt.
@@ -386,13 +386,14 @@ int bm_get_available_songs(struct song_name_and_rid *dstv,int dsta) {
   if (flowerc>=1) AVAILABLE(92,ladder_to_nowhere)
   if (flowerc>=2) AVAILABLE(87,barrel_of_salt)
   if (flowerc>=3) AVAILABLE(89,tripping_over_my_tongue)
-  if (flowerc>=4) AVAILABLE(90,dust_mote)
-  if (flowerc>=5) AVAILABLE(88,feet_to_the_fire)
-  if (flowerc>=6) AVAILABLE(93,crawling_chaos)
+  if (flowerc>=4) AVAILABLE(118,shifting_sand)
+  if (flowerc>=5) AVAILABLE(90,dust_mote)
+  if (flowerc>=6) AVAILABLE(88,feet_to_the_fire)
   if (flowerc>=7) AVAILABLE(91,smoke_and_mirrors)
   if (store_get_fld(NS_fld_kidnapped)||store_get_fld(NS_fld_escaped)) AVAILABLE(113,bone_soup)
   if (store_get_fld16(NS_fld16_statuemaze_seed)) AVAILABLE(114,minotaur) // fair proxy for having visited the temple
   if (store_get_fld(NS_fld_icepalace_visited)) AVAILABLE(115,igloo)
+  if (flowerc>=1) AVAILABLE(93,crawling_chaos) // Can play the Root Devils' song after you've killed one.
   #undef AVAILABLE
   return dstc;
 }
