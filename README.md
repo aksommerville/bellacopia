@@ -39,7 +39,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - Shallow bugs
 - [x] Don't require alignment for bump triggers; they should trigger instantly.
 - [x] Earn the labyrinth story travelling either direction. If you skip the escalator -- can do without cheating -- you get the story.
-- [ ] Shops modal: Should be able to hold left/right to increase quantity fast.
+- [x] Shops modal: Should be able to hold left/right to increase quantity fast.
 - [ ] `sprite:courtier` is implemented as monster, but it should be a new type. Stands next to the Princess, fans her, and fights you on demand.
 - - Also, rename her to "Handmaiden". "Courtier" is something a little different.
 - [ ] Have the cartographer indicate incomplete zoos.

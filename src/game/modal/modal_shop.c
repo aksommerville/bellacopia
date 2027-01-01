@@ -16,6 +16,8 @@
 #define SPEAKERSPACING 10 /* It's typically the center of a sprite, so at least 8 to clear the sprite. */
 #define SUMMON_SPEED 5.000 /* hz */
 #define DISMISS_SPEED 5.000 /* hz */
+#define KEY_REPEAT_DELAY    0.333
+#define KEY_REPEAT_INTERVAL 0.100
 
 struct modal_shop {
   struct modal hdr;
@@ -42,6 +44,8 @@ struct modal_shop {
   int (*cb)(int itemid,int quantity,void *userdata);
   int (*cb_validated)(int itemid,int quantity,int price,void *userdata);
   void *userdata;
+  double xrepeatclock;
+  int xrepeatdir;
 };
 
 #define MODAL ((struct modal_shop*)modal)
@@ -310,6 +314,10 @@ static void shop_adjust(struct modal *modal,int d) {
   }
   option->quantity=nq;
   bm_sound(RID_sound_uimotion);
+  if (d!=MODAL->xrepeatdir) {
+    MODAL->xrepeatdir=d;
+    MODAL->xrepeatclock=KEY_REPEAT_DELAY;
+  }
 }
 
 /* Move cursor.
@@ -355,6 +363,20 @@ static void _shop_update(struct modal *modal,double elapsed) {
           return;
         }
       } break;
+  }
+  
+  /* Left/Right repeat.
+   */
+  if (
+    ((MODAL->xrepeatdir==-1)&&(g.input[0]&EGG_BTN_LEFT))||
+    ((MODAL->xrepeatdir==1)&&(g.input[0]&EGG_BTN_RIGHT))
+  ) {
+    if ((MODAL->xrepeatclock-=elapsed)<=0.0) {
+      MODAL->xrepeatclock+=KEY_REPEAT_INTERVAL;
+      shop_adjust(modal,MODAL->xrepeatdir);
+    }
+  } else if (!(g.input[0]&(EGG_BTN_LEFT|EGG_BTN_RIGHT))) {
+    MODAL->xrepeatdir=0;
   }
   
   if ((g.input[0]&EGG_BTN_LEFT)&&!(g.pvinput[0]&EGG_BTN_LEFT)) shop_adjust(modal,-1);

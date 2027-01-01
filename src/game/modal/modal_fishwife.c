@@ -4,6 +4,8 @@
 #define ROWH 12
 #define LIMIT_LIMIT 10
 #define FISH_X_SPACING 8
+#define KEY_REPEAT_DELAY    0.333
+#define KEY_REPEAT_INTERVAL 0.100
 
 struct modal_fishwife {
   struct modal hdr;
@@ -23,6 +25,9 @@ struct modal_fishwife {
   } rowv[ROW_LIMIT];
   int rowc;
   int rowp;
+  
+  double xrepeatclock;
+  int xrepeatdir;
 };
 
 #define MODAL ((struct modal_fishwife*)modal)
@@ -222,6 +227,10 @@ static void fishwife_adjust(struct modal *modal,int d) {
   }
   bm_sound(RID_sound_uimotion);
   fishwife_recalc(modal);
+  if (d!=MODAL->xrepeatdir) {
+    MODAL->xrepeatdir=d;
+    MODAL->xrepeatclock=KEY_REPEAT_DELAY;
+  }
 }
 
 /* Update.
@@ -236,6 +245,21 @@ static void _fishwife_update(struct modal *modal,double elapsed) {
     fishwife_commit(modal);
     return;
   }
+  
+  /* Left/Right repeat.
+   */
+  if (
+    ((MODAL->xrepeatdir==-1)&&(g.input[0]&EGG_BTN_LEFT))||
+    ((MODAL->xrepeatdir==1)&&(g.input[0]&EGG_BTN_RIGHT))
+  ) {
+    if ((MODAL->xrepeatclock-=elapsed)<=0.0) {
+      MODAL->xrepeatclock+=KEY_REPEAT_INTERVAL;
+      fishwife_adjust(modal,MODAL->xrepeatdir);
+    }
+  } else if (!(g.input[0]&(EGG_BTN_LEFT|EGG_BTN_RIGHT))) {
+    MODAL->xrepeatdir=0;
+  }
+  
   if ((g.input[0]&EGG_BTN_UP)&&!(g.pvinput[0]&EGG_BTN_UP)) fishwife_move(modal,-1);
   if ((g.input[0]&EGG_BTN_DOWN)&&!(g.pvinput[0]&EGG_BTN_DOWN)) fishwife_move(modal,1);
   if ((g.input[0]&EGG_BTN_LEFT)&&!(g.pvinput[0]&EGG_BTN_LEFT)) fishwife_adjust(modal,-1);
