@@ -190,6 +190,7 @@ struct modal_args_gameover {
 
 struct modal_args_toast {
   int fld16; // Identifies the message.
+  int itemid; // Show quantity for this item, if (fld16) zero.
 };
 
 struct modal_args_tenkey {
@@ -248,6 +249,8 @@ struct modal *modal_dialogue_simple(int rid,int strix); // Convenience for stati
  * eg the carpenter makes a fixed quantity of matches, or if you're selling heart containers, obviously you're selling just one.
  */
 int modal_shop_add_item(struct modal *modal,int itemid,int price,int quantity);
+
+struct modal *modal_toast_itemid(uint8_t itemid);
 
 void modal_broomrace_report_completion(struct modal *modal,const struct race_status *status);
 

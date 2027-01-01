@@ -43,7 +43,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] `sprite:courtier` is implemented as monster, but it should be a new type. Stands next to the Princess, fans her, and fights you on demand.
 - - Also, rename her to "Handmaiden". "Courtier" is something a little different.
 - [ ] Have the cartographer indicate incomplete zoos.
-- [ ] After buying matches, I want some lingering passive display of the new count. Consider applying to all quantity-item purchases.
+- [x] After buying matches, I want some lingering passive display of the new count. Consider applying to all quantity-item purchases.
 - [ ] cartographer needs a sound effect when you buy.
 - [ ] Two cutscenes (Labyrinth, Secrets) show the sea monster in its old pink color.
 - [ ] Review story descriptions, I think some are placeholders.

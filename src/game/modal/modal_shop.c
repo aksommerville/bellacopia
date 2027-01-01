@@ -276,6 +276,11 @@ static void shop_purchase(struct modal *modal,const struct option *option) {
   
   // Give game a chance to trigger all-items-collected.
   game_check_inventory_completion();
+  
+  // If it bears quantity, toast the new quantity.
+  if (detail->initial_limit) {
+    modal_toast_itemid(option->itemid);
+  }
 }
 
 /* Activate.
