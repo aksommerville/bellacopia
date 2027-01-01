@@ -946,11 +946,28 @@ void begin_surveyor_entry(struct sprite *sprite,int fld16) {
   if (!modal) return;
 }
 
-/* Exit door from the labyrinth.
+/* Either exit door from the labyrinth.
+ * We keep a private global for the map they entered from.
+ * I know, I know, it's inappropriate. But it's OK.
+ * You can't save in the labyrinth or warp into it except via the two appointed doors.
  */
+ 
+static int labyrinth_entry_mapid=0;
+ 
+static int valid_labyrinth_escape() {
+  int nrid=0;
+  if (g.camera.map) nrid=g.camera.map->rid;
+  // Sacristy:184, NW:187, Pool:173, SE:196
+  if ((nrid==173)||(nrid==196)) return 1; // Exitting via the pool door, always call it an escape.
+  if ((labyrinth_entry_mapid==173)||(labyrinth_entry_mapid==196)) return 1; // Entered at pool, exitted at sacristy, ok, let's call that an escape.
+  // Was thinking we should also call it escaped if the map is all collected.
+  // But that's a lot of work, and it's unrealistic. What's the player doing, if they completed the map but never once tried the SE door?
+  return 0;
+}
 
 void begin_escape_labyrinth() {
   if (store_get_fld(NS_fld_escaped_labyrinth)) return; // Already done it, all good.
+  if (!valid_labyrinth_escape()) return;
   store_set_fld(NS_fld_escaped_labyrinth,1);
   struct modal_args_cutscene args={
     .strix_title=5,
@@ -958,6 +975,14 @@ void begin_escape_labyrinth() {
   };
   struct modal *modal=modal_spawn(&modal_type_cutscene,&args,sizeof(args));
   if (!modal) return;
+}
+
+/* Either entrance to the labyrinth.
+ */
+
+void begin_enter_labyrinth() {
+  labyrinth_reset();
+  if (g.camera.map) labyrinth_entry_mapid=g.camera.map->rid;
 }
 
 /* Purse upgrade.

@@ -12,7 +12,7 @@
 2121212121212121220000000000000000000000
 
 image image:labyrinth
-door @10,6 map:184 @10,6 0x0000
+door @10,6 map:184 @10,6 (u16:activity)escape_labyrinth
 position 0 0 4 0
 sprite @16,7 sprite:jigpiece (u32)0
 bump @12,6 (u16)0 strings:dialogue (u16)90
