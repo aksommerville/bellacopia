@@ -36,18 +36,6 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 
 ## TODO
 
-- Shallow bugs
-- [x] Don't require alignment for bump triggers; they should trigger instantly.
-- [x] Earn the labyrinth story travelling either direction. If you skip the escalator -- can do without cheating -- you get the story.
-- [x] Shops modal: Should be able to hold left/right to increase quantity fast.
-- [ ] `sprite:courtier` is implemented as monster, but it should be a new type. Stands next to the Princess, fans her, and fights you on demand.
-- - Also, rename her to "Handmaiden". "Courtier" is something a little different.
-- [x] Have the cartographer indicate incomplete zoos. ...more complicated than it sounds. I think no.
-- [x] After buying matches, I want some lingering passive display of the new count. Consider applying to all quantity-item purchases.
-- [x] cartographer needs a sound effect when you buy.
-- [x] Two cutscenes (Labyrinth, Secrets) show the sea monster in its old pink color.
-- [x] Review story descriptions, I think some are placeholders.
-
 - Larger effort
 - [ ] Gate lots of regions with an NPC that you have to defeat in battle, like we did at the Temple. Maybe a policy that human monsters can't be rsprite, but can do this?
 - [ ] Gladiator Challenge. Use the ladder house in Botire. Get locked in a cage and you have win like 30 battles in a row.

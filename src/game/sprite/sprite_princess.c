@@ -201,7 +201,6 @@ static struct sprite *princess_spawn_kidnapper(struct sprite *sprite,const struc
   int candidatev[]={
     RID_sprite_geographer,
     RID_sprite_farmer,
-    RID_sprite_courtier,
     RID_sprite_duchess,
     RID_sprite_picker,
     RID_sprite_conductor,

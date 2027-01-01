@@ -16,6 +16,9 @@ struct sprite_npc {
   double cooldown;
   int store_listener;
   uint8_t tileid0;
+  int target_princess;
+  int animate;
+  double animclock;
 };
 
 #define SPRITE ((struct sprite_npc*)sprite)
@@ -244,7 +247,44 @@ static int _npc_init(struct sprite *sprite) {
     }
   }
   
+  /* A few extra concerns for the handmaiden.
+   */
+  if (sprite->rid==RID_sprite_handmaiden) {
+    SPRITE->target_princess=1;
+    SPRITE->animate=1;
+    sprite->y-=3.0/16.0;
+  }
+  
   return 0;
+}
+
+/* If there's a princess, set my xform to look at her.
+ * Otherwise, pull me from the solid and visible groups.
+ */
+ 
+static void npc_target_princess(struct sprite *sprite) {
+  struct sprite *princess=0;
+  struct sprite **otherp=GRP(solid)->sprv;
+  int otheri=GRP(solid)->sprc;
+  for (;otheri-->0;otherp++) {
+    struct sprite *other=*otherp;
+    if (other->type==&sprite_type_npc) {
+      struct sprite_npc *OTHER=(struct sprite_npc*)other;
+      if (OTHER->activity==NS_activity_princess_home) {
+        princess=other;
+        break;
+      }
+    }
+  }
+  if (!princess) {
+    sprite_group_remove(GRP(solid),sprite);
+    sprite_group_remove(GRP(visible),sprite);
+  } else {
+    sprite_group_add(GRP(solid),sprite);
+    sprite_group_add(GRP(visible),sprite);
+    if (princess->x<sprite->x) sprite->xform=EGG_XFORM_XREV;
+    else sprite->xform=0;
+  }
 }
 
 /* Update.
@@ -254,7 +294,16 @@ static void _npc_update(struct sprite *sprite,double elapsed) {
   if (SPRITE->cooldown>0.0) {
     SPRITE->cooldown-=elapsed;
   }
-  if (!SPRITE->noxform) {
+  if (SPRITE->animate) {
+    if ((SPRITE->animclock-=elapsed)<=0.0) {
+      SPRITE->animclock+=0.200;
+      if (sprite->tileid==SPRITE->tileid0) sprite->tileid++;
+      else sprite->tileid--;
+    }
+  }
+  if (SPRITE->target_princess) {
+    npc_target_princess(sprite);
+  } else if (!SPRITE->noxform) {
     if (GRP(hero)->sprc>0) {
       struct sprite *hero=GRP(hero)->sprv[0];
       double dx=hero->x-sprite->x;
