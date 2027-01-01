@@ -58,6 +58,7 @@ int game_reset(int use_save) {
   } else {
     if (store_clear()<0) return -1;
   }
+  mapstore_restore_ro();
   sprites_reset();
   camera_reset();
   feet_reset();

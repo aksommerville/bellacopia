@@ -283,6 +283,21 @@ int mapstore_link() {
   return 0;
 }
 
+/* Restore all maps to the ROM state.
+ */
+ 
+void mapstore_restore_ro() {
+  struct plane *plane=g.mapstore.planev;
+  int planei=g.mapstore.planec;
+  for (;planei-->0;plane++) {
+    struct map *map=plane->v;
+    int mapi=plane->w*plane->h;
+    for (;mapi--;map++) {
+      memcpy(map->v,map->rov,sizeof(map->v));
+    }
+  }
+}
+
 /* Accessors.
  */
 

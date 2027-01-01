@@ -902,7 +902,8 @@ void begin_zoo_replay(struct sprite *sprite,int fldid) {
   int c=zoo_get_count(fldid);
   int i=0;
   for (;i<c;i++) {
-    int spriteid=zoo_get_spriteid(fldid+i);
+    int sfldid=zoo_get_fldid(fldid,i);
+    int spriteid=zoo_get_spriteid(sfldid);
     if (spriteid<1) continue;
     
     // Get the monster's name. Kind of painful...

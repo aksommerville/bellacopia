@@ -193,6 +193,7 @@ static void guild_cb_progressive_battle(struct modal *modal,int outcome,void *us
     int donec,total=0,started=0;
     donec=guild_get_progress(&total,&started);
     if (donec>=total) {
+      game_get_item(NS_itemid_gold,10);
       modal_battle_add_consequence(modal,NS_itemid_gold,10);
       store_set_fld(SPRITE->fld_postguild,1);
       g.camera.mapsdirty=1;

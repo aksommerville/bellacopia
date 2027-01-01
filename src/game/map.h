@@ -68,6 +68,11 @@ int mapstore_reset();
 int mapstore_welcome(const struct rom_entry *res);
 int mapstore_link();
 
+/* Copy (rov) to (v) for all maps.
+ * Should happen at game_reset().
+ */
+void mapstore_restore_ro();
+
 /* May be null and may be a (rid==0) dummy.
  * Dummies are perfectly usable, if you don't want to check.
  * (z==0) is for singletons. Each map is expected to display on its own.
