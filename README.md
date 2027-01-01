@@ -36,52 +36,34 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 
 ## TODO
 
-- [x] !!! Zookeeper's replay dialogue shows the wrong sprites (and launches the wrong ones too). Probably using sequential fldid.
-- [x] !!! Crawling Chaos keeps playing after defeating the temple's root devil. No problem if he's the last root devil.
-- [x] !!! After re-defeating the guilds, it says we won 10 G, but my gold didn't change.
-- [x] !!! Surveyor points were doubled, after starting a new session in the same run of the program. Cleared up after restarting. Probably failing to wipe the maps back to their ROM state.
-- [ ] Consider options for making battles more progressive. Increasing difficulty, increasing payouts...
-- [ ] Definitely need better guidance at the very start. Make sure they understand root devils are the goal. And push the Divining Rod somehow.
+- Shallow bugs
 - [ ] Don't require alignment for bump triggers; they should trigger instantly.
-- [ ] Lengthen `break_soil`. It's going to be playing over and over on the cab at GDEX, we're going to get very sick of it.
-- [ ] More spells. Not sure what...
-- - [ ] Spell of Bridging: Generate a temporary walkable spot, over adjacent water cells. Lasts long enough that you can step there and re-cast the spell.
-- - - ...maybe not. I was thinking of this as a solution to Grandpa's puzzle, but fishing works better.
-- - [ ] UUDDLRLR should do something, just an Easter Egg.
-- [ ] Some little fanfare on reaching 100%.
-- [ ] `sprite:130-buck` is available for reuse; orphaned because i didn't know what "steer" means, oops.
-- [ ] Things, hearts, and purse stories: Maybe not necessary to run it the first time. It's a source of conflict, maybe we just drop the trigger.
-- [ ] Some fireworks when an animal gets captured. "+5 Gold" does the trick, but when your purse is maxed, it feels dead.
-- [x] Have the knitter give a purse upgrade instead of Bell. Make Wrapping Contest the only way to get Bell.
-- [ ] Make a fish that can only be caught in the dark.
-- [ ] `sprite:nurse` and `activity:bloodbank` have been removed. We can delete the sprite and activity if that's final.
 - [ ] Earn the labyrinth story travelling either direction. If you skip the escalator -- can do without cheating -- you get the story.
-- [ ] Fairy Gobmother, in one of the new goblin-cave rooms. General advice.
-- [ ] Add a fortune teller at Goody's house, sells readings from a Crystal Ball for two bucks or so.
-- - [ ] But if you have a Crystal Ball too, she challenges you to a Crystal Bowling contest.
-- [ ] Do a brief cutscene after each Root Devil that shows your house, and the flower popping into bloom.
-- [ ] Make Crystal Ball a little easier to get. What if the new fortuneteller sells it to you?
+- [ ] `sprite:130-buck` is available for reuse; orphaned because i didn't know what "steer" means, oops.
+- [ ] `sprite:nurse` and `activity:bloodbank` have been removed. We can delete the sprite and activity if that's final.
 - [ ] Shops modal: Should be able to hold left/right to increase quantity fast.
 - [ ] `sprite:courtier` is implemented as monster, but it should be a new type. Stands next to the Princess, fans her, and fights you on demand.
 - - Also, rename her to "Handmaiden". "Courtier" is something a little different.
-- [ ] Gate lots of regions with an NPC that you have to defeat in battle, like we did at the Temple. Maybe a policy that human monsters can't be rsprite, but can do this?
-- [ ] Gladiator Challenge. Use the ladder house in Botire. Get locked in a cage and you have win like 30 battles in a row.
-- [x] `song:shifting_sand` should be in the main line. Pick one of the existing main line songs to use for Arcade mode.
-- - Maybe use `crawling_chaos` for Root Devil battles. That ought to be a distinct song, and chaos is too short for outerworld music anyway.
-- [ ] Consider a replacement story if you skip the kidnap bit by entering goblins' cave via the back door. "Once upon a time there was a programmer who made a clever puzzle, but the player outsmarted him..."
-- [ ] Heart container, purse upgrade, and election stories, what would it take to show the events in the order they actually happened?
 - [ ] Have the cartographer indicate incomplete zoos.
-- [ ] Zoo genie challenges you to defeat all of the zoo's monsters in one cage match, once you've caught them all. Like the progressive guild battles.
-- - Come to think of it, should there be some generalization of cage matches?
 - [ ] After buying matches, I want some lingering passive display of the new count. Consider applying to all quantity-item purchases.
 - [ ] cartographer needs a sound effect when you buy.
 
-- Challenges for Ice Palace and other bonus zones. Underworld. Back of the temple? Goblins' cave?
-- - We can really cut loose with these and make them ridiculously hard, since they'll never be mandatory.
-- - Do be mindful of the Minimalist path, it needs to stay item-free.
-- - [ ] Timed flamethrowers and projectiles. Can do really fast ones to require a Stopwatch.
-- - [ ] Conveyor belts.
-- - [ ] Somewhere a Spell Bee style side quest where you complete a dungeon, then have to go back in and clean up after yourself.
+- Larger effort
+- [ ] Gate lots of regions with an NPC that you have to defeat in battle, like we did at the Temple. Maybe a policy that human monsters can't be rsprite, but can do this?
+- [ ] Gladiator Challenge. Use the ladder house in Botire. Get locked in a cage and you have win like 30 battles in a row.
+- [ ] Zoo genie challenges you to defeat all of the zoo's monsters in one cage match, once you've caught them all. Like the progressive guild battles.
+- - Come to think of it, should there be some generalization of cage matches?
+- [ ] Do a brief cutscene after each Root Devil that shows your house, and the flower popping into bloom.
+- [ ] Fairy Gobmother, in one of the new goblin-cave rooms. General advice.
+- [ ] Add a fortune teller at Goody's house, sells readings from a Crystal Ball for two bucks or so.
+- - [ ] But if you have a Crystal Ball too, she challenges you to a Crystal Bowling contest.
+- [ ] Make Crystal Ball a little easier to get. What if the new fortuneteller sells it to you?
+- [ ] Definitely need better guidance at the very start. Make sure they understand root devils are the goal. And push the Divining Rod somehow.
+- [ ] UUDDLRLR as a spell should do something, just an Easter Egg.
+- [ ] Some little fanfare on reaching 100%.
+- [ ] Things, hearts, and purse stories: Maybe not necessary to run it the first time. It's a source of conflict, maybe we just drop the trigger.
+- [ ] Some fireworks when an animal gets captured. "+5 Gold" does the trick, but when your purse is maxed, it feels dead.
+- [ ] Heart container, purse upgrade, and election stories, what would it take to show the events in the order they actually happened?
 
 - Fill out maps.
 - [ ] Fractia
@@ -117,7 +99,6 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - - [ ] Gift shop
 - - [ ] Roof access room
 - [ ] Sea monster
-- - [ ] Parasites etc
 - - [ ] Path to the treasure should be dark. Can we make glowing fish that if you defeat them, no more glowing fish?
 - - [ ] Right now, one could enter and still miss the treasure. Don't let that happen, make it obvious.
 - [ ] South jungle
@@ -137,8 +118,6 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 
 - TODO Punted items, assess closer to release.
 - [ ] Final credits. See notes below.
-- [x] Finalize zoo and rsprite assignment, once all battles are written.
-- [x] ^ also the kidnappers at `sprite_princess.c:princess_spawn_kidnapper()`
 - [ ] It might be a problem that we use aggregate input state in the outer world but `[1]` in one-player battles. Maybe mitigate that somehow during a one-player battle?
 - [ ] Princess battles are currently random, neutral bias, and consequence-free. We could make it more interesting if we want.
 - [ ] What if we kept a huge set of per-battle high scores? Maybe accessible via the zoos?
@@ -146,14 +125,10 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] Review economy, balance prices etc.
 - [ ] Can we passively enable mouse for all modals? Today you can use the mouse for jigsaw but it stops working when you click any other tab. I think users won't like that.
 - [ ] Make the songs longer. Aim for 2 minutes per song.
-- [ ] When a zookeeper is complete, what if the animals appear fixed on his carpet and you can challenge them any time?
 - [ ] Need a venue to report broom race times. Status vellum is the obvious place, but it's already pretty crowded. Think it over, no hurry.
 - [ ] Review song and sound levels, right now they're pretty heterogenous.
 - [ ] `camera_warp()` updates the hero's position immediately, so she blinks out during the transition.
 - - We're only using it for wand, and the effect is agreeable. But might need mitigation if we use for other things.
-- [ ] Remove the fake French text, or even better, get it translated correctly.
-- - Do at least a machine-generated translation for Spanish and French. German? Portugese? Anything non-Latin is off the table alas.
-- - Actually, there's just too much text here to trust machine translation. I'm thinking English only. But no rush, we can reassess closer to release.
 - [ ] Inside the temple, compass points you to the front door for the root devil and the heart container.
 - - I don't think we need to solve this generally, but can we make it point to the pool door instead? (that would be wrong if it's pointing to anything else, but I think that's less bad than current).
 - - UPDATE: Also impacts hc4, and expect more. I think we do need a general solution.
