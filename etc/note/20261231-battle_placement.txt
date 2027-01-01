@@ -152,3 +152,24 @@ Zoos and rsprite:
 And who should actually participate in kidnapping?
 
 All the humans?
+
+    RID_sprite_geographer,
+    RID_sprite_farmer,
+    RID_sprite_duchess,
+    RID_sprite_picker,
+    RID_sprite_conductor,
+
+===================================================
+Battle Gates
+
+guardmonk: Temple, already placed.
+invincibull: Temple, already placed.
+
+RID_sprite_farmer,    --gate isthmus
+RID_sprite_duchess,   --gate botire
+RID_sprite_picker,    --gate south jungle (by desert)
+RID_sprite_conductor, --gate west desert (by donut island)
+RID_sprite_geographer,--gate north jungle
+    
+197-sailor
+207-gunslinger

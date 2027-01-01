@@ -1,0 +1,6 @@
+image image:meadow_sprites
+tile 219 0
+type (u16:sprtype)battlepass
+groups (b32:sprgrp)visible,update,solid,grabbable,moveable
+monster (u16:battle)jewelry (u8:radius)0 (u8:speed)0 (u16:name)424 (u16)0
+battlepass (u16:fld)guard_duchess (u16)211 (u16)212 (u16)207 (u16)5 0 -2

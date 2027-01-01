@@ -37,7 +37,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 ## TODO
 
 - Larger effort
-- [ ] Gate lots of regions with an NPC that you have to defeat in battle, like we did at the Temple. Maybe a policy that human monsters can't be rsprite, but can do this?
+- [x] Gate lots of regions with an NPC that you have to defeat in battle, like we did at the Temple. Maybe a policy that human monsters can't be rsprite, but can do this?
 - [ ] Gladiator Challenge. Use the ladder house in Botire. Get locked in a cage and you have win like 30 battles in a row.
 - [ ] Zoo genie challenges you to defeat all of the zoo's monsters in one cage match, once you've caught them all. Like the progressive guild battles.
 - - Come to think of it, should there be some generalization of cage matches?
@@ -52,6 +52,7 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [ ] Things, hearts, and purse stories: Maybe not necessary to run it the first time. It's a source of conflict, maybe we just drop the trigger.
 - [ ] Some fireworks when an animal gets captured. "+5 Gold" does the trick, but when your purse is maxed, it feels dead.
 - [ ] Heart container, purse upgrade, and election stories, what would it take to show the events in the order they actually happened?
+- [ ] Should battlepass have prizes? Maybe only on the replays? Right now there are no prizes.
 
 - Fill out maps.
 - [ ] Fractia

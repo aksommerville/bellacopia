@@ -1085,6 +1085,11 @@
 #define NS_fld_bt30 336
 #define NS_fld_bt31 337
 #define NS_fld_bt32 338
+#define NS_fld_guard_farmer 339
+#define NS_fld_guard_duchess 340
+#define NS_fld_guard_picker 341
+#define NS_fld_guard_conductor 342
+#define NS_fld_guard_geographer 343
 
 /* "fld16" are 16 unsigned bits each.
  */
