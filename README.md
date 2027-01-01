@@ -36,7 +36,10 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 
 ## TODO
 
+- [ ] !!! Zookeeper's replay dialogue shows the wrong sprites (and launches the wrong ones too). Probably using sequential fldid.
+- [ ] !!! Crawling Chaos keeps playing after defeating the temple's root devil.
 - [ ] !!! After re-defeating the guilds, it says we won 10 G, but my gold didn't change.
+- [ ] !!! Surveyor points were doubled, after starting a new session in the same run of the program. Cleared up after restarting. Probably failing to wipe the maps back to their ROM state.
 - [ ] Consider options for making battles more progressive. Increasing difficulty, increasing payouts...
 - [ ] Definitely need better guidance at the very start. Make sure they understand root devils are the goal. And push the Divining Rod somehow.
 - [ ] Don't require alignment for bump triggers; they should trigger instantly.

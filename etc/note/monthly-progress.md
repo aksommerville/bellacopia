@@ -280,13 +280,25 @@ Goals:
 - [x] All items in the right place. At a minimum, phonograph needs to move.
 - [x] All quests finalish. (hc5, purse3, zoos)
 
+Not as much progress as I'd like, I kept getting distracted, but progress nevertheless.
+I think the battles are done. Still allowing three more weeks to add some if I want to.
+
+Stats as of dffd495b430e4879b8f05c74744b6f0504eba1f1, 2026-12-31:
+ - Code: 117437
+ - `rom=2331189 code=1350461 image=5926764px*96 song=13:02.585*23 sound=0:34.073*101 map=85440m*356`
+ - Battles: 141
+ - 100%: 2:21:27
+ - Minm:   26:00
+ - Any%:   12:31
+
 ## January 2027
 
 I've set a hard deadline: 25 Jan, all battles must be complete. Anything we haven't written by that point, we're not writing.
 
 Goals:
- - [ ] All battles complete and placed.
- - [ ] Entire game functionally complete.
+ - [x] All battles complete and placed.
+ - [ ] Entire game functionally complete. Zoo genies. 100% fanfare. Fortune teller. Battle gates.
+ - [ ] More decoration.
 
 ## February 2027
 
