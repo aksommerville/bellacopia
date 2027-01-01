@@ -181,22 +181,44 @@ static int hero_allow_reverse_door_mitigation(struct sprite *sprite,const struct
  */
  
 static void hero_check_bumps(struct sprite *sprite) {
-  int x=(int)(sprite->x+SPRITE->facedx);
-  int y=(int)(sprite->y+SPRITE->facedy);
-  if ((x<0)||(y<0)) return;
-  struct map *map=map_by_sprite_position(x,y,sprite->z);
+
+  /* We are checking a rectangle, not just one cell.
+   * It should end up 1 cell wide in the facing axis, and 2 in the other (or 1 if you're cell-aligned).
+   * Clamp to map boundaries as an optimization. We'll avoid bump triggers on map edges.
+   */
+  int wl,wt,wr,wb; // In world meters.
+  if (SPRITE->facedx) {
+    wl=wr=(int)(sprite->x+SPRITE->facedx);
+    wt=(int)(sprite->y+sprite->hbt);
+    wb=(int)(sprite->y+sprite->hbb);
+    int mt=wt/NS_sys_maph;
+    int mb=wb/NS_sys_maph;
+    if (mt!=mb) wt=wb=(int)sprite->y;
+  } else {
+    wl=(int)(sprite->x+sprite->hbl);
+    wr=(int)(sprite->x+sprite->hbr);
+    wt=wb=(int)(sprite->y+SPRITE->facedy);
+    int ml=wl/NS_sys_mapw;
+    int mr=wr/NS_sys_maph;
+    if (ml!=mr) ml=mr=(int)sprite->x;
+  }
+  
+  struct map *map=map_by_sprite_position(wl,wt,sprite->z);
   if (!map) return;
-  x%=NS_sys_mapw;
-  y%=NS_sys_maph;
+  int ml=wl%NS_sys_mapw;
+  int mr=wr%NS_sys_mapw;
+  int mt=wt%NS_sys_maph;
+  int mb=wb%NS_sys_maph;
   int mex=((int)sprite->x)%NS_sys_mapw;
   int mey=((int)sprite->y)%NS_sys_maph;
+  
   struct cmdlist_reader reader={.v=map->cmd,.c=map->cmdc};
   struct cmdlist_entry cmd;
   while (cmdlist_reader_next(&cmd,&reader)>0) {
     switch (cmd.opcode) {
       case CMD_map_bump: {
-          if (cmd.arg[0]!=x) break;
-          if (cmd.arg[1]!=y) break;
+          if ((cmd.arg[0]<ml)||(cmd.arg[0]>mr)) break;
+          if ((cmd.arg[1]<mt)||(cmd.arg[1]>mb)) break;
           int activity=(cmd.arg[2]<<8)|cmd.arg[3];
           int rid=(cmd.arg[4]<<8)|cmd.arg[5];
           int strix=(cmd.arg[6]<<8)|cmd.arg[7];
@@ -215,8 +237,8 @@ static void hero_check_bumps(struct sprite *sprite) {
           }
         } break;
       case CMD_map_busstop: {
-          if (cmd.arg[0]!=x) break;
-          if (cmd.arg[1]!=y) break;
+          if ((cmd.arg[0]<ml)||(cmd.arg[0]>mr)) break;
+          if ((cmd.arg[1]<mt)||(cmd.arg[1]>mb)) break;
           int busstop=(cmd.arg[2]<<8)|cmd.arg[3];
           game_begin_activity(NS_activity_busstop,busstop,0);
         } break;
@@ -229,15 +251,17 @@ static void hero_check_bumps(struct sprite *sprite) {
           int dsty=cmd.arg[5];
           int fld=(cmd.arg[6]<<8)|cmd.arg[7];
           if ((cmd.opcode==CMD_map_burieddoor)&&!store_get_fld(fld)) break;
-          if (hero_allow_reverse_door_mitigation(sprite,map,mex,mey,x,y)) {
+          int blx=cmd.arg[0]+SPRITE->facedx;
+          int bly=cmd.arg[1]+SPRITE->facedy;
+          if (hero_allow_reverse_door_mitigation(sprite,map,mex,mey,blx,bly)) {
             SPRITE->ignoreqx=SPRITE->ignoreqy=-1;
             _hero_tread_poi(sprite,cmd.opcode,cmd.arg,cmd.argc);
           }
         } break;
       case CMD_map_flammable: { // Bump into a flammable with a match burning, it burns and your match goes out.
           if (SPRITE->matchclock<=0.0) break;
-          if (cmd.arg[0]!=x) break;
-          if (cmd.arg[1]!=y) break;
+          if ((cmd.arg[0]<ml)||(cmd.arg[0]>mr)) break;
+          if ((cmd.arg[1]<mt)||(cmd.arg[1]>mb)) break;
           int fldid=(cmd.arg[2]<<8)|cmd.arg[3];
           store_set_fld(fldid,1);
           g.camera.mapsdirty=1;
@@ -246,8 +270,8 @@ static void hero_check_bumps(struct sprite *sprite) {
         } break;
       case CMD_map_flammable2: { // flammable2 same as flammable, but a wider range.
           if (SPRITE->matchclock<=0.0) break;
-          if ((cmd.arg[0]!=x)&&(cmd.arg[0]+1!=x)) break;
-          if (cmd.arg[1]!=y) break;
+          if ((cmd.arg[0]<ml-1)||(cmd.arg[0]>mr)) break;
+          if ((cmd.arg[1]<mt)||(cmd.arg[1]>mb)) break;
           int fldid=(cmd.arg[2]<<8)|cmd.arg[3];
           store_set_fld(fldid,1);
           g.camera.mapsdirty=1;
@@ -312,7 +336,7 @@ void hero_motion_update(struct sprite *sprite,double elapsed) {
     int fudged=0;
     if (SPRITE->indx&&!SPRITE->indy) fudged=hero_fudge_vert(sprite,elapsed);
     else if (!SPRITE->indx&&SPRITE->indy) fudged=hero_fudge_horz(sprite,elapsed);
-    if (!fudged&&!SPRITE->blocked) {
+    if (!SPRITE->blocked) {
       bm_sound(RID_sound_bump);
       SPRITE->blocked=1;
       hero_check_bumps(sprite);
