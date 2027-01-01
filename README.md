@@ -42,11 +42,11 @@ Requires [Egg](https://github.com/aksommerville/egg2) to build.
 - [x] Shops modal: Should be able to hold left/right to increase quantity fast.
 - [ ] `sprite:courtier` is implemented as monster, but it should be a new type. Stands next to the Princess, fans her, and fights you on demand.
 - - Also, rename her to "Handmaiden". "Courtier" is something a little different.
-- [ ] Have the cartographer indicate incomplete zoos.
+- [x] Have the cartographer indicate incomplete zoos. ...more complicated than it sounds. I think no.
 - [x] After buying matches, I want some lingering passive display of the new count. Consider applying to all quantity-item purchases.
-- [ ] cartographer needs a sound effect when you buy.
-- [ ] Two cutscenes (Labyrinth, Secrets) show the sea monster in its old pink color.
-- [ ] Review story descriptions, I think some are placeholders.
+- [x] cartographer needs a sound effect when you buy.
+- [x] Two cutscenes (Labyrinth, Secrets) show the sea monster in its old pink color.
+- [x] Review story descriptions, I think some are placeholders.
 
 - Larger effort
 - [ ] Gate lots of regions with an NPC that you have to defeat in battle, like we did at the Temple. Maybe a policy that human monsters can't be rsprite, but can do this?

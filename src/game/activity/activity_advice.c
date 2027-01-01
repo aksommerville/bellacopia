@@ -60,7 +60,6 @@ static void cartographer_find_entries_for_map(const struct map *map) {
   struct cmdlist_entry cmd;
   while (cmdlist_reader_next(&cmd,&reader)>0) {
     switch (cmd.opcode) {
-      // Not going to include zookeeper, tho initially I planned to. It's easier if every secret has a single fldid. (and zookeeper aren't really secret, are they?)
       case CMD_map_barrelhat: if (barrelhatc<16) barrelhatv[barrelhatc++]=(cmd.arg[0]<<8)|cmd.arg[1]; break;
       case CMD_map_compass: {
           int compass=(cmd.arg[2]<<8)|cmd.arg[3];
@@ -89,6 +88,14 @@ static void cartographer_find_entries_for_map(const struct map *map) {
             if ((fldid==NS_fld_bt17)||(fldid==NS_fld_bt18)) { // The two treasures gated by letfloor, in Fractia.
               carto_add_entry(mapid,fldid);
             }
+          /*XXX Zoos aren't going to work without some invasive changes, because they are not governed by a single fldid.
+           * Arguably, zoos aren't secret. I mean, they're just sitting there, even visible on the map.
+          } else if (spriteid==RID_sprite_zookeeper) {
+            int fldid0=(cmd.arg[4]<<8)|cmd.arg[5];
+            if (!zoo_is_finished(fldid0)) {
+              carto_add_entry(mapid,-fldid0);
+            }
+          /**/
           }
         } break;
     }
@@ -228,6 +235,7 @@ static int cb_cartographer(int optionid,void *userdata) {
   if (cartographer_context.mapidc>=2) store_set_fld16(NS_fld16_carto2,cartographer_context.mapidv[1]);
   if (cartographer_context.mapidc>=3) store_set_fld16(NS_fld16_carto3,cartographer_context.mapidv[2]);
   
+  bm_sound(RID_sound_treasure);
   begin_dialogue(136,0);
   return 1;
 }
